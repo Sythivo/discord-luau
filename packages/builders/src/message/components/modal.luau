@@ -25,7 +25,7 @@
 	The components that will be displayed in this modal.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local textInput = require("./textInput")
 local label = require("./label")

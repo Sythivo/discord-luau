@@ -286,10 +286,10 @@
 	The owning source's logger, `AudioSource`, which the feed logs through.
 ]=]
 
-local logger = require("../luau_packages/logger")
-local stdPolyfills = require("../luau_packages/std_polyfills")
-local symphonia = require("../luau_packages/symphonia")
-local voice = require("../luau_packages/voice")
+local logger = require("@logger")
+local stdPolyfills = require("@std_polyfills")
+local symphonia = require("@symphonia")
+local voice = require("@voice")
 
 local FLOAT_FRAME_BYTES = symphonia.sys.FLOAT_BYTES_PER_FRAME
 local SAMPLE_RATE = symphonia.OUTPUT_SAMPLE_RATE

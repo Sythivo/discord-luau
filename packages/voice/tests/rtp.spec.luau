@@ -1,7 +1,7 @@
-local frktest = require("../../../luau_packages/frktest")
-local dave = require("../luau_packages/dave")
-local sodium = require("../luau_packages/sodium")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local frktest = require("@frktest")
+local dave = require("@dave")
+local sodium = require("@sodium")
+local stdPolyfills = require("@std_polyfills")
 
 local voice = require("../src")
 

@@ -66,9 +66,9 @@
 	Whether this command is age-restricted.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 local interactionOption = require("./option")
-local util = require("../../luau_packages/util")
+local util = require("@util")
 
 local validateCommandName = util.validateCommandName
 

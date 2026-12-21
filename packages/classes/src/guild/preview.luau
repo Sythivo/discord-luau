@@ -84,7 +84,7 @@
 	Array of custom sticker objects for this guild
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local emojiObject = require("../emoji")
 local stickerObject = require("../sticker")

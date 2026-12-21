@@ -1,10 +1,10 @@
-local frktest = require("../../../luau_packages/frktest")
-local discordStub = require("../luau_packages/discord_stub")
-local logger = require("../luau_packages/logger")
-local secret = require("../luau_packages/secret")
-local stdPolyfills = require("../luau_packages/std_polyfills")
-local voice = require("../luau_packages/voice")
-local websocket = require("../luau_packages/websocket")
+local frktest = require("@frktest")
+local discordStub = require("@discord_stub")
+local logger = require("@logger")
+local secret = require("@secret")
+local stdPolyfills = require("@std_polyfills")
+local voice = require("@voice")
+local websocket = require("@websocket")
 
 local audio = require("../src")
 
@@ -61,68 +61,142 @@ local arguments = zune.process.args
 local mode = arguments[2]
 local JUNK = string.rep("this is not audio at all. ", 2600)
 
-local function writeAll(bytes, pieceBytes)
+local mem = zune.mem
+
+local function grow(current, minimum)
+	local new = math.max(current, 4)
+	while true do
+		new += (new / 2) // 1
+		if new >= minimum then
+			return new
+		end
+	end
+end
+
+local function readRemainingAlloc(file, limit)
+	if limit and (limit <= 0 or limit > mem.MAX_SIZE) then
+		error("invalid limit", 2)
+	end
+	local lim = limit or mem.MAX_SIZE
+	local offset = 0
+	local written = 0
+	local capacity = math.min(1024, lim)
+	local buf = buffer.create(capacity)
+	while true do
+		local bytes, err = file:readPositional(offset, buf, written)
+		offset += bytes
+		if bytes == 0 or written == lim then
+			if err then
+				error(err, 0)
+			end
+			break
+		end
+		written += bytes
+		if capacity < lim then
+			local predicted_size = grow(capacity, written + 1)
+			if predicted_size > capacity then
+				predicted_size = math.min(predicted_size, lim)
+				local new_buf = buffer.create(predicted_size)
+				buffer.copy(new_buf, 0, buf, 0, written)
+				buf, capacity = new_buf, predicted_size
+			end
+		end
+	end
+	if capacity > written then
+		local new_buf = buffer.create(written)
+		buffer.copy(new_buf, 0, buf, 0, written)
+		buf = new_buf
+	end
+	return buf
+end
+
+local function readFile(path)
+	local file = zune.io.cwd():openFile(path, { mode = "r" })
+	local buf = readRemainingAlloc(file)
+	file:close()
+	return buffer.tostring(buf)
+end
+
+local function writeAll(ud, src, src_offset, count)
+	local n = 0
+	local offset = src_offset or 0
+	local total = count or (if type(src) == "string" then #src else buffer.len(src)) - offset
+	while n < total do
+		local written, err = ud:write(src, offset + n, total - n)
+		if err then
+			return err
+		end
+		n += written
+	end
+	return nil
+end
+
+local function writeChunks(bytes, pieceBytes)
 	for offset = 1, #bytes, pieceBytes do
-		zune.io.stdout:write(string.sub(bytes, offset, offset + pieceBytes - 1))
+		if writeAll(zune.io.stdout, string.sub(bytes, offset, offset + pieceBytes - 1)) then
+			break
+		end
 	end
 end
 
 local function closeStdout()
-	local types = zune.ffi.types
 	local library = if zune.platform.os == "macos" then "libSystem.B.dylib" else "libc.so.6"
-	local libc = zune.ffi.dlopen(library, { close = { returns = types.i32, args = { types.i32 } } })
+	local libc = zune.c.dlopen(library)
+	local closeFn = zune.c.fn(zune.c.types.int32, { zune.c.types.int32 }, libc:getSymbol("close"))
 
-	libc.close(1)
+	closeFn(1)
 end
 
 local function ignoreTerm()
-	local types = zune.ffi.types
 	local library = if zune.platform.os == "macos" then "libSystem.B.dylib" else "libc.so.6"
-	local libc = zune.ffi.dlopen(library, { signal = { returns = types.u64, args = { types.i32, types.u64 } } })
+	local libc = zune.c.dlopen(library)
+	local signalFn = zune.c.fn(zune.c.types.uint64, { zune.c.types.int32, zune.c.types.uint64 }, libc:getSymbol("signal"))
 
-	libc.signal(15, 1)
+	signalFn(15, 1)
 end
 
 if mode == "exit" then
 	zune.process.exit(tonumber(arguments[3]))
 elseif mode == "cat" then
-	writeAll(zune.fs.readFile(arguments[3]), 65536)
+	writeChunks(readFile(arguments[3]), 65536)
 
 	if arguments[5] then
-		zune.io.stderr:write(arguments[5] .. "\n")
+		writeAll(zune.io.stderr, arguments[5] .. "\n")
 	end
 
 	zune.process.exit(tonumber(arguments[4]) or 0)
 elseif mode == "junk" then
-	zune.io.stdout:write(string.sub(JUNK, 1, tonumber(arguments[3])))
-	zune.io.stderr:write(arguments[5] .. "\n")
+	writeAll(zune.io.stdout, string.sub(JUNK, 1, tonumber(arguments[3])))
+	writeAll(zune.io.stderr, arguments[5] .. "\n")
 	zune.process.exit(tonumber(arguments[4]))
 elseif mode == "junkforever" then
 	local written = 0
 
 	while written < tonumber(arguments[3]) do
-		zune.io.stdout:write(JUNK)
+		if writeAll(zune.io.stdout, JUNK) then
+			break
+		end
 		written += #JUNK
 		zune.task.wait()
 	end
 elseif mode == "close" then
-	writeAll(zune.fs.readFile(arguments[3]), 65536)
+	writeChunks(readFile(arguments[3]), 65536)
 	closeStdout()
 	zune.task.wait(30)
 elseif mode == "flood" then
-	local bytes = zune.fs.readFile(arguments[3])
+	local bytes = readFile(arguments[3])
 	local line = string.rep("x", 1023) .. "\n"
 
 	for offset = 1, #bytes, 9600 do
 		for _ = 1, tonumber(arguments[4]) do
-			zune.io.stderr:write(line)
+			writeAll(zune.io.stderr, line)
 		end
 
-		zune.io.stdout:write(string.sub(bytes, offset, offset + 9599))
+		writeAll(zune.io.stdout, string.sub(bytes, offset, offset + 9599))
 		zune.task.wait(0.025)
 	end
 elseif mode == "slow" then
-	writeAll(string.sub(zune.fs.readFile(arguments[3]), 1, 65536), 65536)
+	writeChunks(string.sub(readFile(arguments[3]), 1, 65536), 65536)
 	zune.task.wait(30)
 elseif mode == "sleep" then
 	zune.task.wait(30)
@@ -130,20 +204,22 @@ elseif mode == "stderrexit" then
 	local line = string.rep("x", 1023) .. "\n"
 
 	for _ = 1, tonumber(arguments[3]) do
-		zune.io.stderr:write(line)
+		writeAll(zune.io.stderr, line)
 	end
 
-	zune.io.stderr:write(arguments[4] .. "\n")
+	writeAll(zune.io.stderr, arguments[4] .. "\n")
 	zune.process.exit(1)
 elseif mode == "stubborn" then
-	local wav = zune.fs.readFile(arguments[3])
+	local wav = readFile(arguments[3])
 	local data = string.sub(wav, 45)
 
 	ignoreTerm()
-	zune.io.stdout:write(string.sub(wav, 1, 4) .. "\255\255\255\255" .. string.sub(wav, 9, 40) .. "\255\255\255\255")
+	writeAll(zune.io.stdout, string.sub(wav, 1, 4) .. "\255\255\255\255" .. string.sub(wav, 9, 40) .. "\255\255\255\255")
 
 	while true do
-		zune.io.stdout:write(data)
+		if writeAll(zune.io.stdout, data) then
+			break
+		end
 	end
 end
 ]]

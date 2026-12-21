@@ -55,7 +55,7 @@
 	The channel ids that should not be affected by the rule.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 local triggerMetadata = require("./trigger/metadata")
 local action = require("./action/action")
 

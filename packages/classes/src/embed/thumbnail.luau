@@ -35,7 +35,7 @@
 	Width of the thumbnail
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local Thumbnail = {}
 

@@ -23,7 +23,7 @@
 	values and determines what kind of entity the ID refers to.
 ]=]
 
-local apiTypes = require("../../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local DefaultValue = {}
 

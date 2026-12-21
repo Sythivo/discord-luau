@@ -85,9 +85,9 @@
 	The fields in the embed.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
-local stdPolyfills = require("../../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 
 local embedAuthor = require("./author")
 local embedField = require("./field")

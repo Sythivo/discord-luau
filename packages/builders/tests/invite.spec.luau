@@ -1,6 +1,6 @@
 local invite = require("../src/invite")
-local frktest = require("../../../luau_packages/frktest")
-local apiTypes = require("../luau_packages/api_types")
+local frktest = require("@frktest")
+local apiTypes = require("@api_types")
 
 local Invite = invite
 local test = frktest.test

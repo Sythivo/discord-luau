@@ -1,5 +1,5 @@
 local interaction = require("../../src/interaction/interaction")
-local frktest = require("../../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local Interaction = interaction
 local test = frktest.test

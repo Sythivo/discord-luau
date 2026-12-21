@@ -21,7 +21,7 @@ local Buffer = require("./buffer")
 ]=]
 
 --[=[
-	@prop statePointer FFIPointer
+	@prop statePointer CPointer
 	@within Sodium.Generichash.State
 ]=]
 
@@ -152,7 +152,7 @@ function State.Interface.new(outputBytes: number?, key: buffer?): State
 end
 
 export type State = typeof(State.Prototype) & {
-	statePointer: FFIPointer,
+	statePointer: CPointer,
 	outputBytes: number,
 	finalized: boolean,
 }

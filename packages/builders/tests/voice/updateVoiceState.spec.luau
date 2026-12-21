@@ -1,5 +1,5 @@
 local updateVoiceState = require("../../src/voice/updateVoiceState")
-local frktest = require("../../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local UpdateVoiceState = updateVoiceState
 local test = frktest.test

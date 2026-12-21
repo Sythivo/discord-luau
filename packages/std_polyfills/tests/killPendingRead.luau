@@ -29,4 +29,3 @@ end
 
 stdPolyfills.task.wait(SETTLE_SECONDS)
 stdPolyfills.stdio.write(`kill with pending reads finished: killed {killed}, exited {running.exited()}\n`)
-zune.process.exit(0)

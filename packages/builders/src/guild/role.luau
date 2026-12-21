@@ -49,8 +49,8 @@
 	Whether the role can be mentioned by users.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
-local bit = require("../../luau_packages/bit")
+local apiTypes = require("@api_types")
+local bit = require("@bit")
 
 local Role = {}
 

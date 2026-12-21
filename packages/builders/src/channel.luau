@@ -133,7 +133,7 @@
 	Bitrate of the voice channel in bits.
 ]=]
 
-local apiTypes = require("../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local Channel = {}
 

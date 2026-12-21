@@ -56,7 +56,7 @@
 	The placeholder text that appears when no text is entered.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local TextInput = {}
 

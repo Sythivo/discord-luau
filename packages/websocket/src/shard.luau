@@ -1,13 +1,13 @@
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 
-local accumulator = require("../luau_packages/accumulator")
-local emitter = require("../luau_packages/emitter")
-local future = require("../luau_packages/future")
-local logger = require("../luau_packages/logger")
-local secret = require("../luau_packages/secret")
+local accumulator = require("@accumulator")
+local emitter = require("@emitter")
+local future = require("@future")
+local logger = require("@logger")
+local secret = require("@secret")
 
-local util = require("../luau_packages/util")
-local apiTypes = require("../luau_packages/api_types")
+local util = require("@util")
+local apiTypes = require("@api_types")
 
 local GATEWAY_SEND_LIMIT = 120
 local GATEWAY_SEND_WINDOW_SECONDS = 60

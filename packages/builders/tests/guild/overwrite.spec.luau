@@ -1,6 +1,6 @@
 local overwrite = require("../../src/guild/overwrite")
-local apiTypes = require("../../luau_packages/api_types")
-local frktest = require("../../../../luau_packages/frktest")
+local apiTypes = require("@api_types")
+local frktest = require("@frktest")
 
 local Overwrite = overwrite
 local test = frktest.test

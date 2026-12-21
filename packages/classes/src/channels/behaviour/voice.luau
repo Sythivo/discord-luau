@@ -99,13 +99,13 @@
 	`onReady` misses it.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
-local emitter = require("../../../luau_packages/emitter")
-local voice = require("../../../luau_packages/voice")
-local future = require("../../../luau_packages/future")
-local rest = require("../../../luau_packages/rest")
-local state = require("../../../luau_packages/state")
-local bit = require("../../../luau_packages/bit")
+local apiTypes = require("@api_types")
+local emitter = require("@emitter")
+local voice = require("@voice")
+local future = require("@future")
+local rest = require("@rest")
+local state = require("@state")
+local bit = require("@bit")
 
 local VoiceBehaviour = {}
 

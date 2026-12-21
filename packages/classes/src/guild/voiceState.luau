@@ -85,9 +85,9 @@
 	The time at which the user requested to speak
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
-local state = require("../../luau_packages/state")
-local stdPolyfills = require("../../luau_packages/std_polyfills")
+local apiTypes = require("@api_types")
+local state = require("@state")
+local stdPolyfills = require("@std_polyfills")
 
 local member = require("./member")
 

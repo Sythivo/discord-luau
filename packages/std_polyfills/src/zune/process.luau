@@ -5,15 +5,10 @@
 	Zune's process adapter: the platform, arguments and environment, `run`, `spawn` and `onSignal`.
 ]=]
 
+local zuneFs = require("@zune/fs")
+
 local MAX_TAIL_BYTES = 4096
 local STDERR_READ_BYTES = 1024
-local SIGTERM = 15
-local TERMINATED_EXIT_CODE = 1
-local HANDLE_ADDRESS_BYTES = 8
-local LIBC_BY_OS: { [string]: string } = { linux = "libc.so.6", macos = "libSystem.B.dylib" }
-
-local libc: Libc?
-local kernel32: Kernel32?
 
 -- selene: allow(undefined_variable)
 local process = {}
@@ -24,10 +19,61 @@ process.arch = zune.platform.cpu.arch
 local rawArgs = zune.process.args
 process.args = table.move(rawArgs, 2, #rawArgs, 1, {})
 process.env = zune.process.env
-process.cwd = zune.process.cwd()
+process.cwd = zuneFs.realPath(".")
+
+local function toText(value: (string | buffer)?): string
+	if typeof(value) == "buffer" then
+		return buffer.tostring(value)
+	end
+
+	return value or ""
+end
+
+local function resolveExecutable(exec: string, env: { [string]: string }?): string
+	if string.find(exec, "/", 1, true) or string.find(exec, "\\", 1, true) then
+		return exec
+	end
+
+	local searchEnv = env or zune.process.env
+	local pathList = searchEnv.PATH or searchEnv.Path
+
+	if not pathList or pathList == "" then
+		return exec
+	end
+
+	local isWindows = process.os == "windows"
+	local separator = if isWindows then ";" else ":"
+	local extensions: { string } = if isWindows and not string.find(exec, ".", 1, true)
+		then { "", ".exe", ".cmd", ".bat" }
+		else { "" }
+
+	for _, directory in string.split(pathList, separator) do
+		if directory == "" then
+			continue
+		end
+
+		for _, extension in extensions do
+			local candidate = zuneFs.path.join(directory, exec .. extension)
+
+			if zuneFs.stat(candidate).kind == "file" then
+				return candidate
+			end
+		end
+	end
+
+	return exec
+end
 
 function process.run(exec: string, args: { string }?, opts: { cwd: string?, env: { [string]: string }? }?)
-	return zune.process.run(exec, args, opts :: any)
+	local resolved = resolveExecutable(exec, if opts then opts.env else nil)
+	local result = zune.process.run(resolved, args, opts :: any)
+
+	return {
+		ok = result.ok,
+		code = result.code,
+		stdout = toText(result.stdout),
+		stderr = toText(result.stderr),
+	}
 end
 
 --[=[
@@ -41,14 +87,16 @@ function process.wrap(child: ZuneChild): ProcessHandle
 	local exited = false
 	local exitCode = 0
 	local killed = false
-	local signalled = false
 	local errorEnded = false
-	local stdoutReading = false
 	local tail = ""
 	local failures: { string } = {}
 	local waiters: { thread } = {}
 
-	local function closeStream(stream: ZuneStream, name: string)
+	local function closeStream(stream: ZuneStream?, name: string)
+		if not stream then
+			return
+		end
+
 		local succeeded, failure = pcall(function()
 			stream:close()
 		end)
@@ -64,7 +112,7 @@ function process.wrap(child: ZuneChild): ProcessHandle
 		end)
 
 		if succeeded then
-			exitCode = if signalled then SIGTERM else result.code
+			exitCode = result.code
 		else
 			exitCode = -1
 			table.insert(failures, `exit watcher failed: {result}`)
@@ -84,15 +132,20 @@ function process.wrap(child: ZuneChild): ProcessHandle
 	end)
 
 	zune.task.spawn(function()
+		local stderrBuffer = buffer.create(STDERR_READ_BYTES)
 		local succeeded, failure = pcall(function()
-			while not killed do
-				local data = child.stderr:read(STDERR_READ_BYTES, false)
+			while not killed and child.stderr do
+				local bytesRead, readError = child.stderr:read(stderrBuffer, 0, STDERR_READ_BYTES)
 
-				if #data == 0 then
+				if readError then
+					error(readError, 0)
+				end
+
+				if bytesRead == 0 then
 					break
 				end
 
-				tail = string.sub(tail .. data, -MAX_TAIL_BYTES)
+				tail = string.sub(tail .. buffer.readstring(stderrBuffer, 0, bytesRead), -MAX_TAIL_BYTES)
 				zune.task.wait()
 			end
 		end)
@@ -102,66 +155,18 @@ function process.wrap(child: ZuneChild): ProcessHandle
 		end
 
 		errorEnded = true
-
-		if killed then
-			closeStream(child.stderr, "stderr")
-		end
 	end)
 
-	-- Zune's `kill` adds a second wait on the program. On macOS it takes the program's one kqueue exit event from the
-	-- exit watcher, which then never wakes. On Windows it never completes while the exit watcher waits, and now and then
-	-- it corrupts the IOCP loop, so Zune spins after the script ends. So Linux and macOS send SIGTERM through libc, and
-	-- Windows calls TerminateProcess through kernel32 on the handle Zune's `pid` holds there, with the exit code Zune's
-	-- `kill` used. The program is stopped only while its exit is unrecorded, since another program may own the pid after
-	-- that. On Linux and macOS the exit code then reads SIGTERM, as it does after Zune's `kill`.
-	local function terminate()
-		local library = LIBC_BY_OS[process.os]
-		local pid = child.pid
-		local onWindows = process.os == "windows"
-
-		if not pid or not zune.ffi or not (library or onWindows) then
-			child:kill()
-		elseif exited then
-			return
-		elseif library then
-			local types = zune.ffi.types
-			local loaded = libc
-				or zune.ffi.dlopen(library, { kill = { returns = types.i32, args = { types.i32, types.i32 } } }) :: any
-
-			libc = loaded
-			assert(loaded.kill(pid, SIGTERM) == 0, `kill({pid}, SIGTERM) failed`)
-			signalled = true
-		else
-			local types = zune.ffi.types
-			local loaded = kernel32
-				or zune.ffi.dlopen("kernel32.dll", {
-					TerminateProcess = { returns = types.i32, args = { types.pointer, types.u32 } },
-				}) :: any
-			local handleAddress = buffer.create(HANDLE_ADDRESS_BYTES)
-
-			kernel32 = loaded
-			buffer.writeu32(handleAddress, 0, pid)
-			assert(
-				loaded.TerminateProcess(zune.ffi.ptrFromAddress(handleAddress), TERMINATED_EXIT_CODE) ~= 0,
-				"TerminateProcess failed"
-			)
-		end
-	end
-
-	-- On kqueue (macOS) and epoll, Zune 0.5.9 reads a pipe on a thread-pool worker that closing the pipe cannot stop:
-	-- the close frees the pending read, and the worker's late result frees it again. So a stream is closed here only
-	-- while no read waits on it; otherwise the thread reading it closes it once that read returns.
 	local function stopChild()
-		if not stdoutReading then
-			closeStream(child.stdout, "stdout")
-		end
+		closeStream(child.stdout, "stdout")
+		closeStream(child.stderr, "stderr")
 
-		if errorEnded then
-			closeStream(child.stderr, "stderr")
+		if exited then
+			return
 		end
 
 		local succeeded, failure = pcall(function()
-			terminate()
+			child:kill("TERM")
 		end)
 
 		if not succeeded then
@@ -172,25 +177,38 @@ function process.wrap(child: ZuneChild): ProcessHandle
 	local handle = {}
 
 	function handle.read(count: number): buffer?
-		local succeeded: boolean, data: any
-
 		if killed then
 			error("file closed", 0)
 		end
 
-		stdoutReading = true
-		succeeded, data = pcall(function()
-			return child.stdout:read(count, true)
-		end)
-		stdoutReading = false
-
-		if killed then
-			closeStream(child.stdout, "stdout")
-		elseif not succeeded then
-			error(data, 0)
+		if not child.stdout then
+			return nil
 		end
 
-		return if not killed and buffer.len(data) > 0 then data else nil
+		local readBuffer = buffer.create(count)
+		local succeeded, bytesRead, readError = pcall(child.stdout.read, child.stdout, readBuffer, 0, count)
+
+		if killed then
+			return nil
+		elseif not succeeded then
+			error(bytesRead, 0)
+		elseif readError then
+			error(readError, 0)
+		end
+
+		if (bytesRead :: number) <= 0 then
+			return nil
+		end
+
+		if bytesRead == count then
+			return readBuffer
+		end
+
+		local exact = buffer.create(bytesRead :: number)
+
+		buffer.copy(exact, 0, readBuffer, 0, bytesRead :: number)
+
+		return exact
 	end
 
 	function handle.wait(): number
@@ -235,9 +253,10 @@ function process.wrap(child: ZuneChild): ProcessHandle
 end
 
 function process.spawn(command: string, arguments: { string })
+	local resolved = resolveExecutable(command, nil)
 	local created, child = pcall(
 		zune.process.create,
-		command,
+		resolved,
 		arguments,
 		{
 			stdout = "pipe",
@@ -267,24 +286,15 @@ type ProcessHandle = {
 }
 
 type ZuneStream = {
-	read: (ZuneStream, amount: number, bytes: boolean) -> any,
+	read: (ZuneStream, dest: buffer, destOffset: number?, count: number?) -> (number, string?),
 	close: (ZuneStream) -> (),
 }
 
-type Libc = {
-	kill: (pid: number, signal: number) -> number,
-}
-
-type Kernel32 = {
-	TerminateProcess: (handle: any, exitCode: number) -> number,
-}
-
 type ZuneChild = {
-	pid: number?,
-	stdout: ZuneStream,
-	stderr: ZuneStream,
+	stdout: ZuneStream?,
+	stderr: ZuneStream?,
 	wait: (ZuneChild) -> { code: number },
-	kill: (ZuneChild) -> any,
+	kill: (ZuneChild, signal: string?) -> any,
 }
 
 return process

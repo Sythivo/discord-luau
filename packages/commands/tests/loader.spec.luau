@@ -1,6 +1,6 @@
-local frktest = require("../../../luau_packages/frktest")
-local logger = require("../luau_packages/logger")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local frktest = require("@frktest")
+local logger = require("@logger")
+local stdPolyfills = require("@std_polyfills")
 
 local loader = require("../src/loader")
 local registry = require("../src/registry")

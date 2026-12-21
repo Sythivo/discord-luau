@@ -35,7 +35,7 @@
 	The role assigned to this team member. Can be either Admin, Developer, or ReadOnly, determining their permissions.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local user = require("../../user")
 

@@ -1,5 +1,5 @@
-local frktest = require("../../../luau_packages/frktest")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local frktest = require("@frktest")
+local stdPolyfills = require("@std_polyfills")
 local discordStub = require("../../discord_stub/src")
 local discordLuau = require("../../discord_luau/src")
 
@@ -14,7 +14,7 @@ local check = frktest.assert.check
 
 local function rejection(): any
 	return {
-		status_code = 400,
+		status = 400,
 		headers = { ["content-type"] = "application/json" },
 		body = REJECTION_BODY,
 	}

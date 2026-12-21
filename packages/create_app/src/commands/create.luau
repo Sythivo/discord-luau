@@ -1,5 +1,5 @@
-local CliBuilder = require("../../luau_packages/cli_builder")
-local StdPolyfills = require("../../luau_packages/std_polyfills")
+local CliBuilder = require("@cli_builder")
+local StdPolyfills = require("@std_polyfills")
 
 local Logger = require("../objects/logger")
 

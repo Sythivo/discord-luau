@@ -1,5 +1,5 @@
-local tui = require("../../luau_packages/cli_tui")
-local StdPolyfills = require("../../luau_packages/std_polyfills")
+local tui = require("@cli_tui")
+local StdPolyfills = require("@std_polyfills")
 
 local GRAY = 245
 local WHITE = 255

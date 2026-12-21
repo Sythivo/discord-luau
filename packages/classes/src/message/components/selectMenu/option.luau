@@ -37,7 +37,7 @@
 	Whether this option is selected by default
 ]=]
 
-local apiTypes = require("../../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local emoji = require("../../../emoji")
 

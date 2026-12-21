@@ -1,5 +1,6 @@
-local frktest = require("../../../luau_packages/frktest")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local frktest = require("@frktest")
+local stdPolyfills = require("@std_polyfills")
+local httpClient = require("@zune/net/http/client")
 
 local discordStub = require("../src/init")
 
@@ -13,7 +14,7 @@ return function()
 			local http = stub:createHttpServer(function(request)
 				if request.method == "GET" and request.path == "/api/v10/ping" then
 					return {
-						status_code = 200,
+						status = 200,
 						headers = { ["content-type"] = "application/json" },
 						body = '{"pong":true}',
 					}
@@ -21,14 +22,14 @@ return function()
 
 				return
 			end)
-			local response = zune.net.http.request(`{http.url}/api/v10/ping`)
+			local response = httpClient.request(`{http.url}/api/v10/ping`)
 
-			check.equal(response.status_code, 200)
-			check.equal(stdPolyfills.serde.decode("json", response.body).pong, true)
+			check.equal(response.code, 200)
+			check.equal(stdPolyfills.serde.decode("json", response.body :: buffer).pong, true)
 
-			local missing = zune.net.http.request(`{http.url}/api/v10/missing`)
+			local missing = httpClient.request(`{http.url}/api/v10/missing`)
 
-			check.equal(missing.status_code, 404)
+			check.equal(missing.code, 404)
 
 			stub:stop()
 		end)
@@ -36,9 +37,9 @@ return function()
 		test.case("gateway/bot is 503 until a websocket server exists", function()
 			local stub = discordStub.new()
 			local http = stub:createHttpServer()
-			local response = zune.net.http.request(`{http.url}/api/v10/gateway/bot`)
+			local response = httpClient.request(`{http.url}/api/v10/gateway/bot`)
 
-			check.equal(response.status_code, 503)
+			check.equal(response.code, 503)
 
 			stub:stop()
 		end)
@@ -48,10 +49,10 @@ return function()
 			local http = stub:createHttpServer(function()
 				return "e"
 			end)
-			local response = zune.net.http.request(http.url)
+			local response = httpClient.request(http.url)
 
-			check.equal(response.status_code, 200)
-			check.equal(response.body, "e")
+			check.equal(response.code, 200)
+			check.equal(buffer.tostring(response.body :: buffer), "e")
 
 			stub:stop()
 		end)

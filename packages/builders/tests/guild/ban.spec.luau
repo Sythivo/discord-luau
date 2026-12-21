@@ -1,5 +1,5 @@
 local ban = require("../../src/guild/ban")
-local frktest = require("../../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local GuildBan = ban
 local test = frktest.test

@@ -70,7 +70,7 @@
 	Custom placeholder text shown when the text input field is empty
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local TextInput = {}
 

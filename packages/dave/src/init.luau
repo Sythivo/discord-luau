@@ -77,7 +77,7 @@
 	startup if you want to capture verbose or debug output from the library.
 ]=]
 
-local stdPolyfills = require("./luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 local Sys = require("@self/sys")
 local Session = require("@self/session")
 local KeyRatchet = require("@self/keyRatchet")
@@ -88,7 +88,7 @@ local WelcomeResult = require("@self/welcomeResult")
 local Buffer = require("@self/buffer")
 local log = require("@self/log")
 
-local _logSinkClosure: FFIPointer? = nil
+local _logSinkClosure: CPointer? = nil
 
 export type Session = Session.Session
 export type Encryptor = Encryptor.Encryptor
@@ -113,7 +113,7 @@ return {
 		local closure = stdPolyfills.ffi.closure({
 			returns = types.void,
 			args = { types.i32, types.pointer, types.i32, types.pointer },
-		}, function(severity: number, _filePtr: FFIPointer, _line: number, messagePtr: FFIPointer)
+		}, function(severity: number, _filePtr: CPointer, _line: number, messagePtr: CPointer)
 			-- errors must not escape C closure boundaries or Zune panics
 			local succeeded, failure = pcall(function()
 				local success, message = pcall(Buffer.fromCString, messagePtr)

@@ -1,33 +1,40 @@
 -- selene: allow(undefined_variable)
+local zuneFs = require("@zune/fs")
+
+local EVENT_MAP: { [string]: string } = {
+	modified = "change",
+	created = "create",
+	deleted = "remove",
+	renamed = "rename",
+}
+
 local fileSystem = {}
 
-function fileSystem.readFile(path: string): string
-	return zune.fs.readFile(path)
-end
+fileSystem.readFile = zuneFs.readFile
+fileSystem.writeFile = zuneFs.writeFile
+fileSystem.removeFile = zuneFs.deleteFile
 
 function fileSystem.readDir(path: string): { string }
-	local entries = zune.fs.entries(path)
 	local names = {}
-	for _, entry in entries do
+
+	for _, entry in zuneFs.entries(path) do
 		table.insert(names, entry.name)
 	end
+
 	return names
 end
 
 function fileSystem.readDirEntries(path: string): { { name: string, kind: string } }
-	local entries = zune.fs.entries(path)
-	local result = {}
-	for _, entry in entries do
-		table.insert(result, { name = entry.name, kind = entry.kind })
-	end
-	return result :: any
+	return zuneFs.entries(path) :: any
 end
 
 function fileSystem.stat(path: string): { kind: string, modified: number?, size: number? }
-	local meta = zune.fs.stat(path)
+	local meta = zuneFs.stat(path)
+
 	if meta.kind == "none" then
 		return { kind = "none", modified = nil, size = nil }
 	end
+
 	return {
 		kind = (meta :: any).kind,
 		modified = (meta :: any).modified_at,
@@ -36,52 +43,45 @@ function fileSystem.stat(path: string): { kind: string, modified: number?, size:
 end
 
 function fileSystem.watch(path: string, callback: (path: string, events: { string }) -> ()): { stop: () -> () }
-	local EVENT_MAP: { [string]: string } = {
-		modified = "change",
-		created = "create",
-		deleted = "remove",
-		renamed = "rename",
-	}
-	local watcher = zune.fs.watch(path, function(watchPath: string, watchEvents)
-		local translated = {}
+	local watcher = zune.fs.createWatcher()
+	local stopped = false
 
-		for _, event in watchEvents do
-			table.insert(translated, EVENT_MAP[event] or event)
+	watcher:add(path, true)
+
+	zune.task.spawn(function()
+		while not stopped do
+			local watchPath, watchEvent = watcher:next()
+
+			if not watchPath or not watchEvent or stopped then
+				break
+			end
+
+			callback(watchPath, { EVENT_MAP[watchEvent] or watchEvent })
 		end
-
-		callback(watchPath, translated)
 	end)
+
 	return {
 		stop = function()
+			stopped = true
 			watcher:stop()
 		end,
 	}
 end
 
-function fileSystem.writeFile(path: string, contents: string)
-	return zune.fs.writeFile(path, contents)
-end
-
 function fileSystem.writeDir(path: string)
-	return zune.fs.makeDir(path, true)
-end
-
-function fileSystem.removeFile(path: string)
-	return zune.fs.deleteFile(path)
+	return zuneFs.makeDir(path, true)
 end
 
 function fileSystem.removeDir(path: string)
-	return zune.fs.deleteDir(path, true)
+	return zuneFs.deleteDir(path, true)
 end
 
 function fileSystem.isFile(path: string): boolean
-	local stat = zune.fs.stat(path)
-	return stat.kind == "file"
+	return zuneFs.stat(path).kind == "file"
 end
 
 function fileSystem.isDir(path: string): boolean
-	local stat = zune.fs.stat(path)
-	return stat.kind == "directory"
+	return zuneFs.stat(path).kind == "directory"
 end
 
 return fileSystem

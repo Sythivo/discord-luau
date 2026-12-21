@@ -8,7 +8,7 @@
 		- https://andreubotella.github.io/multipart-form-data/#multipart-form-data-parser
 ]]
 
-local Stream = require("../luau_packages/stream")
+local Stream = require("@stream")
 
 local ILLEGAL_HTTP_TOKEN_CHARACTERS = table.freeze({
 	['"'] = true,

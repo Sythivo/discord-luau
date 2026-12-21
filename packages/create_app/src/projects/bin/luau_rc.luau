@@ -1,4 +1,4 @@
-local StdPolyfills = require("../../../luau_packages/std_polyfills")
+local StdPolyfills = require("@std_polyfills")
 
 local RUNTIME_ALIASES = {
 	lune = { lune = "~/.lune/.typedefs/0.11.0/" },

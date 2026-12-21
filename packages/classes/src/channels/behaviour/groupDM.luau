@@ -41,10 +41,10 @@
 	Whether the Group DM channel is managed by an application.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
-local future = require("../../../luau_packages/future")
-local rest = require("../../../luau_packages/rest")
-local state = require("../../../luau_packages/state")
+local apiTypes = require("@api_types")
+local future = require("@future")
+local rest = require("@rest")
+local state = require("@state")
 
 local user = require("../../user")
 

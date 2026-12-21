@@ -1,5 +1,5 @@
 local editMessage = require("../../src/message/editMessage")
-local frktest = require("../../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local EditMessage = editMessage
 local test = frktest.test

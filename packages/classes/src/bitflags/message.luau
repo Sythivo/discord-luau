@@ -14,7 +14,7 @@
 	The raw bitflag value for the message.
 ]=]
 
-local bit = require("../../luau_packages/bit")
+local bit = require("@bit")
 
 local MessageBitflag = {}
 

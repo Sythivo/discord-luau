@@ -12,7 +12,7 @@
 	@within Classes.GuildMemberBitflag
 ]=]
 
-local bit = require("../../luau_packages/bit")
+local bit = require("@bit")
 
 local GuildMemberBitflag = {}
 

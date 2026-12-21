@@ -205,13 +205,13 @@
 	The state object for this message.
 ]=]
 
-local stdPolyfills = require("../../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 
-local apiTypes = require("../../luau_packages/api_types")
-local future = require("../../luau_packages/future")
-local builders = require("../../luau_packages/builders")
-local state = require("../../luau_packages/state")
-local rest = require("../../luau_packages/rest")
+local apiTypes = require("@api_types")
+local future = require("@future")
+local builders = require("@builders")
+local state = require("@state")
+local rest = require("@rest")
 
 local user = require("../user")
 local role = require("../guild/role")

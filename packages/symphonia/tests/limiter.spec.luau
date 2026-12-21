@@ -1,5 +1,5 @@
-local frktest = require("../../../luau_packages/frktest")
-local logger = require("../luau_packages/logger")
+local frktest = require("@frktest")
+local logger = require("@logger")
 
 local Limiter = require("../src/limiter")
 

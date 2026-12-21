@@ -18,7 +18,7 @@
 	Opaque handle to the underlying libdave commit result object.
 ]=]
 
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 local Sys = require("./sys")
 local Buffer = require("./buffer")
 

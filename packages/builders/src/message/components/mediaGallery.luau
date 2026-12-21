@@ -13,7 +13,7 @@
 	The list of media items in this gallery. Maximum 10 items.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local MediaGallery = {}
 

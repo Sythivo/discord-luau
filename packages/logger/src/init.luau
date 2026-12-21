@@ -10,7 +10,7 @@
 	Please defer to the above document for when it is appropriate to use each log level.
 ]=]
 
-local stdPolyfills = require("@self/../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 
 local isRoblox = stdPolyfills.runtime.getRuntime() == "Roblox"
 

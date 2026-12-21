@@ -1,9 +1,9 @@
-local frktest = require("../../../luau_packages/frktest")
-local discordStub = require("../luau_packages/discord_stub")
-local opus = require("../luau_packages/opus")
-local secret = require("../luau_packages/secret")
-local stdPolyfills = require("../luau_packages/std_polyfills")
-local websocket = require("../luau_packages/websocket")
+local frktest = require("@frktest")
+local discordStub = require("@discord_stub")
+local opus = require("@opus")
+local secret = require("@secret")
+local stdPolyfills = require("@std_polyfills")
+local websocket = require("@websocket")
 
 local voice = require("../src")
 

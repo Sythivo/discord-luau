@@ -25,7 +25,7 @@
 	Whether the current user has voted for this answer
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local AnswerCount = {}
 

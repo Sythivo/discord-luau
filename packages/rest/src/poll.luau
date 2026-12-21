@@ -1,5 +1,5 @@
-local future = require("../luau_packages/future")
-local apiTypes = require("../luau_packages/api_types")
+local future = require("@future")
+local apiTypes = require("@api_types")
 
 local request = require("./request")
 

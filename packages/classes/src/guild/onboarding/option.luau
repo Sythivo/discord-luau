@@ -43,7 +43,7 @@
 	The description of this option that will be displayed to users
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local emoji = require("../../emoji")
 

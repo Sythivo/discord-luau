@@ -13,7 +13,7 @@
 	The bitfield representing the system channel flags.
 ]=]
 
-local bit = require("../../luau_packages/bit")
+local bit = require("@bit")
 
 local SystemChannelBitflag = {}
 

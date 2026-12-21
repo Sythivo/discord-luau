@@ -7,7 +7,7 @@
 	https://discord.com/developers/docs/monetization/entitlements#create-test-entitlement-json-params
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local TestEntitlement = {}
 

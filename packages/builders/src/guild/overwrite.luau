@@ -34,9 +34,9 @@
 	The ID of the role or user that the overwrite belongs to.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
-local bit = require("../../luau_packages/bit")
+local bit = require("@bit")
 
 local Overwrite = {}
 

@@ -49,7 +49,7 @@
 	Whether the button is disabled and cannot be clicked.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local emoji = require("../../emoji")
 

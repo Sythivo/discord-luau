@@ -1,5 +1,5 @@
 local channelPosition = require("../../src/guild/channelPosition")
-local frktest = require("../../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local ChannelPosition = channelPosition
 local test = frktest.test

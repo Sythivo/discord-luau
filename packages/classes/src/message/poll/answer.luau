@@ -19,7 +19,7 @@
 	The media content representing this answer option
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local mediaObject = require("./mediaObject")
 

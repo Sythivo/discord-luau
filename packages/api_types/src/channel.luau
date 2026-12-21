@@ -2,7 +2,7 @@
 	@class Types.channel
 ]=]
 
-local util = require("../luau_packages/util")
+local util = require("@util")
 
 local apiTypes = require("./apiTypes")
 

@@ -1,4 +1,5 @@
-local frktest = require("../../../luau_packages/frktest")
+local frktest = require("@frktest")
+local httpServer = require("@zune/net/http/server")
 
 local stdPolyfills = require("../src")
 
@@ -29,11 +30,11 @@ return function()
 		end)
 
 		test.case("a waiting thread closed after a message woke it, but before the wake ran, is not resumed", function()
-			local server = zune.net.http.serve({
+			local server = httpServer.serve({
 				port = 0,
 				address = "127.0.0.1",
 				request = function()
-					return { status_code = 404, body = "" }
+					return { status = 404, body = "" }
 				end,
 				websocket = {
 					upgrade = function()
@@ -46,7 +47,7 @@ return function()
 			})
 			local result = stdPolyfills.process.run(
 				"zune",
-				{ "run", "packages/std_polyfills/tests/socketWakeRace.luau", tostring(server:getPort()) }
+				{ "run", "packages/std_polyfills/tests/socketWakeRace.luau", tostring(server.port) }
 			)
 			local output = `{result.stdout}\n{result.stderr}`
 
@@ -58,11 +59,11 @@ return function()
 		end)
 
 		test.case("nextMessage says which frames were binary, and next still returns only the text", function()
-			local server = zune.net.http.serve({
+			local server = httpServer.serve({
 				port = 0,
 				address = "127.0.0.1",
 				request = function()
-					return { status_code = 404, body = "" }
+					return { status = 404, body = "" }
 				end,
 				websocket = {
 					upgrade = function()
@@ -75,7 +76,7 @@ return function()
 					end,
 				},
 			})
-			local socket = stdPolyfills.net.tcpSocket(`ws://127.0.0.1:{server:getPort()}`)
+			local socket = stdPolyfills.net.tcpSocket(`ws://127.0.0.1:{server.port}`)
 			local read, binaryText, binaryFlag, textText, textFlag, plainText = pcall(function()
 				local firstText, firstFlag = socket.nextMessage()
 				local secondText, secondFlag = socket.nextMessage()

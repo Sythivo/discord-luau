@@ -31,7 +31,7 @@
 	Whether this user is currently marked as AFK.
 ]=]
 
-local apiTypes = require("../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local activity = require("./activity/activity")
 

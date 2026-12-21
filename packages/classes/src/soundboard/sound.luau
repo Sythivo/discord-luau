@@ -55,7 +55,7 @@
 	The user who created this sound. Not included in list endpoints.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local user = require("../user")
 

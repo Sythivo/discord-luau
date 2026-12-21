@@ -1,12 +1,12 @@
 local intents = require("../src/intents")
-local frktest = require("../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local Intents = intents
 local test = frktest.test
 local check = frktest.assert.check
 
-local apiTypes = require("../luau_packages/api_types")
-local bit = require("../luau_packages/bit")
+local apiTypes = require("@api_types")
+local bit = require("@bit")
 
 return function()
 	test.case("Intents builder builds correct bitfield", function()

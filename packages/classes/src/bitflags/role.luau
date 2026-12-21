@@ -12,7 +12,7 @@
 	@within Classes.RoleBitflag
 ]=]
 
-local bit = require("../../luau_packages/bit")
+local bit = require("@bit")
 
 local RoleBitflag = {}
 

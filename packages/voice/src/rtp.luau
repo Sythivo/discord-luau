@@ -34,8 +34,8 @@
 	key, and `encryptRtp` raises instead of using `0xFFFFFFFF`.
 ]=]
 
-local sodium = require("../luau_packages/sodium")
-local dave = require("../luau_packages/dave")
+local sodium = require("@sodium")
+local dave = require("@dave")
 
 local ENCRYPTION_MODE_AES256_GCM = "aead_aes256_gcm_rtpsize"
 

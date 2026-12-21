@@ -1,4 +1,4 @@
-local frktest = require("../../../luau_packages/frktest")
+local frktest = require("@frktest")
 local stdPolyfills = require("../../std_polyfills/src")
 local utilities = require("../src")
 

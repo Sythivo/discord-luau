@@ -6,7 +6,7 @@
 ]]
 
 local Logger = require("../../packages/logger/src")
-local stdPolyfills = require("../../packages/binary/luau_packages/std_polyfills")
+local stdPolyfills = require("../../packages/std_polyfills/src")
 
 local PACKAGES = { "dave", "opus", "sodium", "symphonia" }
 

@@ -1,6 +1,6 @@
 local modal = require("../../../src/message/components/modal")
 local textInput = require("../../../src/message/components/textInput")
-local frktest = require("../../../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local Modal = modal
 local TextInput = textInput

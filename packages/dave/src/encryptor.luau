@@ -25,7 +25,7 @@
 ]=]
 
 --[=[
-	@prop versionChangedClosure FFIPointer
+	@prop versionChangedClosure CPointer
 	@within Dave.Encryptor
 ]=]
 
@@ -34,7 +34,7 @@
 	@within Dave.Encryptor
 ]=]
 
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 local Sys = require("./sys")
 local Buffer = require("./buffer")
 local log = require("./log")
@@ -261,7 +261,7 @@ function Encryptor.Interface.new(): Encryptor
 	local versionChangedClosure = stdPolyfills.ffi.closure({
 		returns = types.void,
 		args = { types.pointer },
-	}, function(_userData: FFIPointer)
+	}, function(_userData: CPointer)
 		local succeeded, failure = pcall(function()
 			local callback = versionChangedCallbackRef.current
 
@@ -304,7 +304,7 @@ export type EncryptorStats = {
 
 export type Encryptor = typeof(Encryptor.Prototype) & {
 	handle: Sys.EncryptorHandle?,
-	versionChangedClosure: FFIPointer,
+	versionChangedClosure: CPointer,
 	versionChangedCallbackRef: { current: (() -> ())? },
 }
 

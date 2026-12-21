@@ -43,9 +43,9 @@
 	A dictionary of attachment objects, keyed by attachment ID
 ]=]
 
-local apiTypes = require("../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
-local state = require("../luau_packages/state")
+local state = require("@state")
 
 local user = require("./user")
 local member = require("./guild/member")

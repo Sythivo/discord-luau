@@ -1,6 +1,12 @@
 -- selene: allow(undefined_variable)
+local httpClient = require("@zune/net/http/client")
+local websocketClient = require("@zune/net/http/websocket")
+local zuneIo = require("@zune/io")
+
 local zuneNet = zune.net
 local zuneTask = zune.task
+
+local UDP_RECEIVE_BUFFER_BYTES = 65536
 
 local net = {}
 
@@ -32,6 +38,34 @@ local function resumeLater(thread: thread)
 	end)
 end
 
+local function bodyToString(body: (buffer | BufferArray)?): string
+	if body == nil then
+		return ""
+	end
+
+	if typeof(body) == "buffer" then
+		return buffer.tostring(body)
+	end
+
+	return buffer.tostring(zuneIo.createPosReader(body :: BufferArray):readRemainingAlloc())
+end
+
+local function sanitizeHeaders(headers: { [string]: string }?): { [string]: string }?
+	if not headers then
+		return nil
+	end
+
+	local cleaned: { [string]: string } = {}
+
+	for key, value in headers do
+		if string.lower(key) ~= "content-length" then
+			cleaned[key] = value
+		end
+	end
+
+	return cleaned
+end
+
 function net.urlEncode(url: string, _binary: boolean?): string
 	return (string.gsub(url, "[^%w%-%.%_%~]", urlEncodeCharacter))
 end
@@ -52,7 +86,7 @@ function net.request(config: string | {
 	else
 		url = config.url
 		options.method = config.method
-		options.headers = config.headers
+		options.headers = sanitizeHeaders(config.headers)
 		options.body = config.body
 
 		if config.query then
@@ -66,14 +100,14 @@ function net.request(config: string | {
 
 	options.max_body_size = 1024 * 1024 * 256
 
-	local response = zuneNet.http.request(url, options :: any)
+	local response = httpClient.request(url, options :: any)
 
 	return {
 		ok = response.ok,
-		statusCode = response.status_code,
-		statusMessage = response.status_reason,
+		statusCode = response.code,
+		statusMessage = response.reason,
 		headers = response.headers,
-		body = response.body,
+		body = bodyToString(response.body),
 	}
 end
 
@@ -95,12 +129,12 @@ function net.socket(url: string)
 		end
 	end
 
-	local webSocket = zuneNet.http.websocket(url, {
-		message = function(_webSocket, message: string | buffer)
-			if type(message) == "buffer" then
-				table.insert(messageQueue, { text = buffer.tostring(message), isBinary = true })
-			else
+	local webSocket = websocketClient.connect(url, {
+		message = function(_webSocket, message: BufferArray | buffer | string)
+			if typeof(message) == "string" then
 				table.insert(messageQueue, { text = message, isBinary = false })
+			else
+				table.insert(messageQueue, { text = bodyToString(message), isBinary = true })
 			end
 
 			wakeWaitingThread()
@@ -147,15 +181,16 @@ function net.socket(url: string)
 end
 
 function net.udpSocket(host: string, port: number)
-	local handle = zuneNet.createSocket(zuneNet.ADDRF.INET, zuneNet.SOCKF.DGRAM, zuneNet.IPPROTO.UDP)
+	local handle = zuneNet.openSocket("ipv4", "dgram", "udp")
 	local value = { closeCode = nil :: number? }
 	local closed = false
 	local sendingThread: thread? = nil
 	local waitingSends: { thread } = {}
+	local receiveBuffer = buffer.create(UDP_RECEIVE_BUFFER_BYTES)
 
 	-- Zune's connect is TCP-only on Windows, so the socket stays unconnected and filters by peer itself. It binds
 	-- first because a receive on an unbound UDP socket fails at once on Windows.
-	handle:bindIp("0.0.0.0", 0)
+	handle:bindAddress("0.0.0.0", 0)
 
 	-- On macOS Zune keeps one pending write per socket, so a send that overlaps another replaces it, and the first is
 	-- never sent and never returns. Sends therefore take turns, and a waiting thread its owner closed is passed over.
@@ -191,24 +226,30 @@ function net.udpSocket(host: string, port: number)
 
 			waitForTurn(thread)
 
-			local sent, sendError = pcall(handle.sendMsg, handle, port, host, message)
+			local sent, sendResult, sendErr = pcall(handle.sendToAddress, handle, host, port, message)
 
 			if sendingThread == thread then
 				startNextSend()
 			end
 
 			if not sent then
-				error(sendError, 0)
+				error(sendResult, 0)
+			elseif sendErr then
+				error(sendErr, 0)
 			end
 		end
 	end
 
 	function value.next(): string?
 		while true do
-			local address, response = handle:recvMsg(65536)
+			local received, address, receiveError = handle:recvFrom(receiveBuffer)
 
-			if address.address == host and address.port == port then
-				return buffer.tostring(response)
+			if receiveError then
+				error(receiveError, 0)
+			end
+
+			if address and address.address == host and address.port == port then
+				return buffer.readstring(receiveBuffer, 0, received)
 			end
 		end
 	end

@@ -4,7 +4,7 @@
 	Internal FFI interoperability helpers for the Dave package.
 ]=]
 
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 local Sys = require("./sys")
 
 local ffi = stdPolyfills.ffi
@@ -12,7 +12,7 @@ local ffi = stdPolyfills.ffi
 --[=[
 	@within Dave.Buffer
 ]=]
-local function toCString(value: string): FFIPointer
+local function toCString(value: string): CPointer
 	local length = #value
 	local bytes = buffer.create(length + 1)
 
@@ -25,7 +25,7 @@ end
 --[=[
 	@within Dave.Buffer
 ]=]
-local function fromCString(pointer: FFIPointer): string
+local function fromCString(pointer: CPointer): string
 	local chars = table.create(32)
 	local byteOffset = 0
 
@@ -46,7 +46,7 @@ end
 --[=[
 	@within Dave.Buffer
 ]=]
-local function allocateSlot(): FFIPointer
+local function allocateSlot(): CPointer
 	return ffi.alloc(8, 8)
 end
 
@@ -65,14 +65,14 @@ end
 --[=[
 	@within Dave.Buffer
 ]=]
-local function readSizeT(slot: FFIPointer): number
+local function readSizeT(slot: CPointer): number
 	return readRawU64(slot:readu64(0))
 end
 
 --[=[
 	@within Dave.Buffer
 ]=]
-local function readU64AtOffset(pointer: FFIPointer, offset: number): number
+local function readU64AtOffset(pointer: CPointer, offset: number): number
 	return readRawU64(pointer:readu64(offset))
 end
 
@@ -82,7 +82,7 @@ end
 
 	Returns whether `pointer` holds address 0, read back through a scratch slot.
 ]=]
-local function isNull(pointer: FFIPointer): boolean
+local function isNull(pointer: CPointer): boolean
 	local slot = allocateSlot()
 
 	slot:writeptr(0, pointer)
@@ -102,7 +102,7 @@ end
 	sets the pointer's tag to `handleType`'s, or clears it for raw memory: Zune keeps one object per address, and an
 	address libdave freed and handed out again still carries the tag of whatever lived there before.
 ]=]
-local function adopt(pointer: FFIPointer, handleType: FFIPointerType?): FFIPointer?
+local function adopt(pointer: CPointer, handleType: CPointerType?): CPointer?
 	if isNull(pointer) then
 		return
 	end
@@ -118,7 +118,7 @@ end
 --[=[
 	@within Dave.Buffer
 ]=]
-local function readLibBytes(dataSlot: FFIPointer, lengthSlot: FFIPointer): buffer
+local function readLibBytes(dataSlot: CPointer, lengthSlot: CPointer): buffer
 	local length = readSizeT(lengthSlot)
 	local dataPointer = adopt(dataSlot:readptr(0))
 	local result = buffer.create(if dataPointer then length else 0)
@@ -208,7 +208,7 @@ end
 --[=[
 	@within Dave.Buffer
 ]=]
-local function readPointerBytes(pointer: FFIPointer, lengthValue: any): buffer
+local function readPointerBytes(pointer: CPointer, lengthValue: any): buffer
 	local length = readRawU64(lengthValue)
 	local bytes = buffer.create(length)
 
@@ -220,7 +220,7 @@ end
 --[=[
 	@within Dave.Buffer
 ]=]
-local function readU64ArrayAndFree(pointerSlot: FFIPointer, lengthSlot: FFIPointer): { string }
+local function readU64ArrayAndFree(pointerSlot: CPointer, lengthSlot: CPointer): { string }
 	local dataPointer = adopt(pointerSlot:readptr(0))
 	local count = if dataPointer then readSizeT(lengthSlot) else 0
 	local results = table.create(count)
@@ -241,7 +241,7 @@ end
 --[=[
 	@within Dave.Buffer
 ]=]
-local function withCStringArray(ids: { string }, callback: (pointer: FFIPointer, count: number) -> ())
+local function withCStringArray(ids: { string }, callback: (pointer: CPointer, count: number) -> ())
 	local count = #ids
 	local stringPointers = table.create(count)
 	local arrayPointer = ffi.alloc(count * 8, 8)

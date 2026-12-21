@@ -1,6 +1,6 @@
 local triggerMetadata = require("../../src/automoderation/trigger/metadata")
-local frktest = require("../../../../luau_packages/frktest")
-local apiTypes = require("../../luau_packages/api_types")
+local frktest = require("@frktest")
+local apiTypes = require("@api_types")
 
 local TriggerMetadata = triggerMetadata
 local test = frktest.test

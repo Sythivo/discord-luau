@@ -1,4 +1,4 @@
-local frktest = require("../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local stdPolyfills = require("../src")
 
@@ -12,11 +12,11 @@ local ffi = stdPolyfills.ffi
 
 if stdPolyfills.runtime.getRuntime() ~= "Zune" then
 	return function()
-		test.skip.suite("Zune native memory pool", function() end)
+		test.skip.suite("Zune native memory", function() end)
 	end
 end
 
-local function loadLibc(): FFILibrary?
+local function loadLibc(): { [string]: any }?
 	local types = ffi.getTypes()
 
 	for _, libraryName in { "libc.so.6", "libSystem.B.dylib" } do
@@ -44,7 +44,7 @@ local function residentKilobytes(): number?
 end
 
 return function()
-	test.suite("Zune native memory pool", function()
+	test.suite("Zune native memory", function()
 		test.case("a native allocation after a free gets a usable pointer", function()
 			local libc = loadLibc()
 
@@ -64,45 +64,32 @@ return function()
 			end
 		end)
 
-		test.case("a freed block is reused for the next allocation of its size class", function()
-			local first = ffi.alloc(100, 1)
-
-			ffi.free(first)
-
-			local second = ffi.alloc(90, 1)
-
-			check.equal(second, first)
-
-			ffi.free(second)
-		end)
-
-		test.case("reused memory comes back zeroed", function()
+		test.case("allocated memory comes back zeroed", function()
 			local pointer = ffi.alloc(32, 1)
 
 			pointer:writeu8(0, 0xAB)
 			pointer:writeu8(31, 0xCD)
 			ffi.free(pointer)
 
-			local reused = ffi.alloc(32, 1)
+			local nextPointer = ffi.alloc(32, 1)
 
-			check.equal(reused:readu8(0), 0)
-			check.equal(reused:readu8(31), 0)
+			check.equal(nextPointer:readu8(0), 0)
+			check.equal(nextPointer:readu8(31), 0)
 
-			ffi.free(reused)
+			ffi.free(nextPointer)
 		end)
 
-		test.case("a pooled block comes back from alloc untagged", function()
+		test.case("a new allocation after a tagged free comes back untagged", function()
 			local block = ffi.alloc(8, 8)
 
 			block:tag(ffi.getTypes().pointer:newTag("Stale"):tag())
 			ffi.free(block)
 
-			local reused = ffi.alloc(8, 8)
+			local nextBlock = ffi.alloc(8, 8)
 
-			check.is_true(rawequal(reused, block))
-			check.equal(reused:tag(), 0)
+			check.equal(nextBlock:tag(), 0)
 
-			ffi.free(reused)
+			ffi.free(nextBlock)
 		end)
 
 		test.case("freeing a block twice raises", function()

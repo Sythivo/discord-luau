@@ -20,8 +20,8 @@
 	@within Commands.Loader
 ]=]
 
-local logger = require("../luau_packages/logger")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local logger = require("@logger")
+local stdPolyfills = require("@std_polyfills")
 
 local registry = require("./registry")
 

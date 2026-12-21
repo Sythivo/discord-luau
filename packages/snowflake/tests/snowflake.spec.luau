@@ -1,4 +1,4 @@
-local frktest = require("../../../luau_packages/frktest")
+local frktest = require("@frktest")
 local snowflake = require("../src")
 
 local test = frktest.test

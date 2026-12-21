@@ -31,12 +31,12 @@
 	The rate limit per user for sending messages in this channel.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
-local stdPolyfills = require("../../../luau_packages/std_polyfills")
-local future = require("../../../luau_packages/future")
-local rest = require("../../../luau_packages/rest")
-local state = require("../../../luau_packages/state")
-local builders = require("../../../luau_packages/builders")
+local apiTypes = require("@api_types")
+local stdPolyfills = require("@std_polyfills")
+local future = require("@future")
+local rest = require("@rest")
+local state = require("@state")
+local builders = require("@builders")
 
 local message = require("../../message/message")
 

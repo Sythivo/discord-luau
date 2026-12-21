@@ -2,7 +2,7 @@
 	@class Binary
 ]=]
 
-local stdPolyfills = require("@self/../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 
 local sha256 = require("@self/sha256")
 

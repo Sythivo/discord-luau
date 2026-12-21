@@ -91,7 +91,7 @@
 	Enable autocomplete interactions for this option.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local choice = require("./choice")
 

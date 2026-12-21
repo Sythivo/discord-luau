@@ -50,7 +50,8 @@
 	clock's time it arrived.
 ]=]
 
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
+local httpWebsocket = require("@zune/net/http/websocket")
 
 local Connection = {}
 
@@ -142,7 +143,7 @@ function Connection.Interface.new(settings: { index: number, path: string, socke
 	)
 end
 
-type ZuneSocket = HttpWebSocket
+type ZuneSocket = httpWebsocket.Socket
 
 export type Payload = {
 	op: number,

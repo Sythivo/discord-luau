@@ -73,8 +73,8 @@
 	@within Sodium.Sys
 ]=]
 
-local binary = require("../luau_packages/binary")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local binary = require("@binary")
+local stdPolyfills = require("@std_polyfills")
 
 local CHECKSUMS: { [string]: string } = {
 	["linux-arm64"] = "sha256:dccbbedba8d50c4dca0061d4255e3cc6ff11e3def564b3b4ac0efac3da22b915",
@@ -185,6 +185,36 @@ local function makeStub(name: string): any
 	})
 end
 
+local function resolvePackagedBinary(): string?
+	if stdPolyfills.runtime.getRuntime() ~= "Zune" then
+		return nil
+	end
+
+	if zune.compiled then
+		local directory = zune.fs.path.dirname(zune.process.getExePath()) or "."
+		local candidate = zune.fs.path.resolve(directory, `{zune.c.prefix}sodium.{zune.c.suffix}`)
+
+		if stdPolyfills.fileSystem.isFile(candidate) then
+			return candidate
+		end
+	end
+
+	local ok, relativePath = pcall(function()
+		return require("./.bin")
+	end)
+
+	if ok and type(relativePath) == "string" then
+		local script = require("@zune/script")
+		local candidate = script.relative(relativePath)
+
+		if stdPolyfills.fileSystem.isFile(candidate) then
+			return candidate
+		end
+	end
+
+	return nil
+end
+
 local function loadLibrary(): Lib
 	local types = stdPolyfills.ffi.getTypes()
 	local void = types.void
@@ -193,21 +223,28 @@ local function loadLibrary(): Lib
 	local i32 = types.i32
 	local pointer = types.pointer
 	local cSizeT = u64
-	local platform = stdPolyfills.process.getPlatform()
-	local rawArchitecture = stdPolyfills.process.getArch()
-	local architecture = if rawArchitecture == "aarch64"
-		then "arm64"
-		elseif rawArchitecture == "x86" then "x86"
-		else "x64"
-	local result = binary.load({
-		id = "libsodium",
-		version = "0.0.6",
-		url = "https://raw.githubusercontent.com/DiscordLuau/discord-luau/refs/tags/sodium-{version}/packages/sodium/binaries/{os}-{arch}/libsodium{ext}",
-		checksum = CHECKSUMS[`{platform}-{architecture}`]
-			or error(`Unsupported platform '{platform}-{architecture}' for libsodium`),
-	})
+	local libraryPath = resolvePackagedBinary()
+
+	if not libraryPath then
+		local platform = stdPolyfills.process.getPlatform()
+		local rawArchitecture = stdPolyfills.process.getArch()
+		local architecture = if rawArchitecture == "aarch64"
+			then "arm64"
+			elseif rawArchitecture == "x86" then "x86"
+			else "x64"
+		local result = binary.load({
+			id = "libsodium",
+			version = "0.0.6",
+			url = "https://raw.githubusercontent.com/DiscordLuau/discord-luau/refs/tags/sodium-{version}/packages/sodium/binaries/{os}-{arch}/libsodium{ext}",
+			checksum = CHECKSUMS[`{platform}-{architecture}`]
+				or error(`Unsupported platform '{platform}-{architecture}' for libsodium`),
+		})
+
+		libraryPath = result.path
+	end
+
 	local lib = (
-		stdPolyfills.ffi.dlopen(result.path, {
+		stdPolyfills.ffi.dlopen(libraryPath :: string, {
 			crypto_aead_aes256gcm_is_available = { returns = i32, args = {} },
 			crypto_aead_aes256gcm_keygen = { returns = void, args = { pointer } },
 			crypto_aead_aes256gcm_encrypt = {
@@ -349,332 +386,314 @@ export type Lib = {
 
 	crypto_aead_aes256gcm_is_available: () -> number,
 
-	crypto_aead_aes256gcm_keygen: (k: FFIPointer) -> (),
+	crypto_aead_aes256gcm_keygen: (k: CPointer) -> (),
 
 	crypto_aead_aes256gcm_encrypt: (
-		c: FFIPointer,
-		cipherLengthPointer: FFIPointer,
-		m: FFIPointer,
+		c: CPointer,
+		cipherLengthPointer: CPointer,
+		m: CPointer,
 		mlen: number,
-		ad: FFIPointer,
+		ad: CPointer,
 		adlen: number,
-		nsec: FFIPointer,
-		npub: FFIPointer,
-		k: FFIPointer
+		nsec: CPointer,
+		npub: CPointer,
+		k: CPointer
 	) -> number,
 	crypto_aead_aes256gcm_decrypt: (
-		m: FFIPointer,
-		messageLengthPointer: FFIPointer,
-		nsec: FFIPointer,
-		c: FFIPointer,
+		m: CPointer,
+		messageLengthPointer: CPointer,
+		nsec: CPointer,
+		c: CPointer,
 		clen: number,
-		ad: FFIPointer,
+		ad: CPointer,
 		adlen: number,
-		npub: FFIPointer,
-		k: FFIPointer
+		npub: CPointer,
+		k: CPointer
 	) -> number,
 	crypto_aead_aes256gcm_encrypt_detached: (
-		c: FFIPointer,
-		mac: FFIPointer,
-		macLengthPointer: FFIPointer,
-		m: FFIPointer,
+		c: CPointer,
+		mac: CPointer,
+		macLengthPointer: CPointer,
+		m: CPointer,
 		mlen: number,
-		ad: FFIPointer,
+		ad: CPointer,
 		adlen: number,
-		nsec: FFIPointer,
-		npub: FFIPointer,
-		k: FFIPointer
+		nsec: CPointer,
+		npub: CPointer,
+		k: CPointer
 	) -> number,
 	crypto_aead_aes256gcm_decrypt_detached: (
-		m: FFIPointer,
-		nsec: FFIPointer,
-		c: FFIPointer,
+		m: CPointer,
+		nsec: CPointer,
+		c: CPointer,
 		clen: number,
-		mac: FFIPointer,
-		ad: FFIPointer,
+		mac: CPointer,
+		ad: CPointer,
 		adlen: number,
-		npub: FFIPointer,
-		k: FFIPointer
+		npub: CPointer,
+		k: CPointer
 	) -> number,
 
-	crypto_aead_chacha20poly1305_ietf_keygen: (k: FFIPointer) -> (),
+	crypto_aead_chacha20poly1305_ietf_keygen: (k: CPointer) -> (),
 
 	crypto_aead_chacha20poly1305_ietf_encrypt: (
-		c: FFIPointer,
-		cipherLengthPointer: FFIPointer,
-		m: FFIPointer,
+		c: CPointer,
+		cipherLengthPointer: CPointer,
+		m: CPointer,
 		mlen: number,
-		ad: FFIPointer,
+		ad: CPointer,
 		adlen: number,
-		nsec: FFIPointer,
-		npub: FFIPointer,
-		k: FFIPointer
+		nsec: CPointer,
+		npub: CPointer,
+		k: CPointer
 	) -> number,
 	crypto_aead_chacha20poly1305_ietf_decrypt: (
-		m: FFIPointer,
-		messageLengthPointer: FFIPointer,
-		nsec: FFIPointer,
-		c: FFIPointer,
+		m: CPointer,
+		messageLengthPointer: CPointer,
+		nsec: CPointer,
+		c: CPointer,
 		clen: number,
-		ad: FFIPointer,
+		ad: CPointer,
 		adlen: number,
-		npub: FFIPointer,
-		k: FFIPointer
+		npub: CPointer,
+		k: CPointer
 	) -> number,
 	crypto_aead_chacha20poly1305_ietf_encrypt_detached: (
-		c: FFIPointer,
-		mac: FFIPointer,
-		macLengthPointer: FFIPointer,
-		m: FFIPointer,
+		c: CPointer,
+		mac: CPointer,
+		macLengthPointer: CPointer,
+		m: CPointer,
 		mlen: number,
-		ad: FFIPointer,
+		ad: CPointer,
 		adlen: number,
-		nsec: FFIPointer,
-		npub: FFIPointer,
-		k: FFIPointer
+		nsec: CPointer,
+		npub: CPointer,
+		k: CPointer
 	) -> number,
 	crypto_aead_chacha20poly1305_ietf_decrypt_detached: (
-		m: FFIPointer,
-		nsec: FFIPointer,
-		c: FFIPointer,
+		m: CPointer,
+		nsec: CPointer,
+		c: CPointer,
 		clen: number,
-		mac: FFIPointer,
-		ad: FFIPointer,
+		mac: CPointer,
+		ad: CPointer,
 		adlen: number,
-		npub: FFIPointer,
-		k: FFIPointer
+		npub: CPointer,
+		k: CPointer
 	) -> number,
 
-	crypto_aead_xchacha20poly1305_ietf_keygen: (k: FFIPointer) -> (),
+	crypto_aead_xchacha20poly1305_ietf_keygen: (k: CPointer) -> (),
 
 	crypto_aead_xchacha20poly1305_ietf_encrypt: (
-		c: FFIPointer,
-		cipherLengthPointer: FFIPointer,
-		m: FFIPointer,
+		c: CPointer,
+		cipherLengthPointer: CPointer,
+		m: CPointer,
 		mlen: number,
-		ad: FFIPointer,
+		ad: CPointer,
 		adlen: number,
-		nsec: FFIPointer,
-		npub: FFIPointer,
-		k: FFIPointer
+		nsec: CPointer,
+		npub: CPointer,
+		k: CPointer
 	) -> number,
 	crypto_aead_xchacha20poly1305_ietf_decrypt: (
-		m: FFIPointer,
-		messageLengthPointer: FFIPointer,
-		nsec: FFIPointer,
-		c: FFIPointer,
+		m: CPointer,
+		messageLengthPointer: CPointer,
+		nsec: CPointer,
+		c: CPointer,
 		clen: number,
-		ad: FFIPointer,
+		ad: CPointer,
 		adlen: number,
-		npub: FFIPointer,
-		k: FFIPointer
+		npub: CPointer,
+		k: CPointer
 	) -> number,
 	crypto_aead_xchacha20poly1305_ietf_encrypt_detached: (
-		c: FFIPointer,
-		mac: FFIPointer,
-		macLengthPointer: FFIPointer,
-		m: FFIPointer,
+		c: CPointer,
+		mac: CPointer,
+		macLengthPointer: CPointer,
+		m: CPointer,
 		mlen: number,
-		ad: FFIPointer,
+		ad: CPointer,
 		adlen: number,
-		nsec: FFIPointer,
-		npub: FFIPointer,
-		k: FFIPointer
+		nsec: CPointer,
+		npub: CPointer,
+		k: CPointer
 	) -> number,
 	crypto_aead_xchacha20poly1305_ietf_decrypt_detached: (
-		m: FFIPointer,
-		nsec: FFIPointer,
-		c: FFIPointer,
+		m: CPointer,
+		nsec: CPointer,
+		c: CPointer,
 		clen: number,
-		mac: FFIPointer,
-		ad: FFIPointer,
+		mac: CPointer,
+		ad: CPointer,
 		adlen: number,
-		npub: FFIPointer,
-		k: FFIPointer
+		npub: CPointer,
+		k: CPointer
 	) -> number,
 
-	crypto_secretbox_keygen: (k: FFIPointer) -> (),
+	crypto_secretbox_keygen: (k: CPointer) -> (),
 
-	crypto_secretbox_easy: (
-		c: FFIPointer,
-		m: FFIPointer,
-		mlen: number,
-		n: FFIPointer,
-		k: FFIPointer
-	) -> number,
-	crypto_secretbox_open_easy: (
-		m: FFIPointer,
-		c: FFIPointer,
-		clen: number,
-		n: FFIPointer,
-		k: FFIPointer
-	) -> number,
+	crypto_secretbox_easy: (c: CPointer, m: CPointer, mlen: number, n: CPointer, k: CPointer) -> number,
+	crypto_secretbox_open_easy: (m: CPointer, c: CPointer, clen: number, n: CPointer, k: CPointer) -> number,
 	crypto_secretbox_detached: (
-		c: FFIPointer,
-		mac: FFIPointer,
-		m: FFIPointer,
+		c: CPointer,
+		mac: CPointer,
+		m: CPointer,
 		mlen: number,
-		n: FFIPointer,
-		k: FFIPointer
+		n: CPointer,
+		k: CPointer
 	) -> number,
 	crypto_secretbox_open_detached: (
-		m: FFIPointer,
-		c: FFIPointer,
-		mac: FFIPointer,
+		m: CPointer,
+		c: CPointer,
+		mac: CPointer,
 		mlen: number,
-		n: FFIPointer,
-		k: FFIPointer
+		n: CPointer,
+		k: CPointer
 	) -> number,
 
-	crypto_box_keypair: (pk: FFIPointer, sk: FFIPointer) -> number,
-	crypto_box_beforenm: (k: FFIPointer, pk: FFIPointer, sk: FFIPointer) -> number,
+	crypto_box_keypair: (pk: CPointer, sk: CPointer) -> number,
+	crypto_box_beforenm: (k: CPointer, pk: CPointer, sk: CPointer) -> number,
 
 	crypto_box_easy: (
-		c: FFIPointer,
-		m: FFIPointer,
+		c: CPointer,
+		m: CPointer,
 		mlen: number,
-		n: FFIPointer,
-		pk: FFIPointer,
-		sk: FFIPointer
+		n: CPointer,
+		pk: CPointer,
+		sk: CPointer
 	) -> number,
 	crypto_box_open_easy: (
-		m: FFIPointer,
-		c: FFIPointer,
+		m: CPointer,
+		c: CPointer,
 		clen: number,
-		n: FFIPointer,
-		pk: FFIPointer,
-		sk: FFIPointer
+		n: CPointer,
+		pk: CPointer,
+		sk: CPointer
 	) -> number,
 	crypto_box_detached: (
-		c: FFIPointer,
-		mac: FFIPointer,
-		m: FFIPointer,
+		c: CPointer,
+		mac: CPointer,
+		m: CPointer,
 		mlen: number,
-		n: FFIPointer,
-		pk: FFIPointer,
-		sk: FFIPointer
+		n: CPointer,
+		pk: CPointer,
+		sk: CPointer
 	) -> number,
 	crypto_box_open_detached: (
-		m: FFIPointer,
-		c: FFIPointer,
-		mac: FFIPointer,
+		m: CPointer,
+		c: CPointer,
+		mac: CPointer,
 		mlen: number,
-		n: FFIPointer,
-		pk: FFIPointer,
-		sk: FFIPointer
+		n: CPointer,
+		pk: CPointer,
+		sk: CPointer
 	) -> number,
-	crypto_box_easy_afternm: (
-		c: FFIPointer,
-		m: FFIPointer,
-		mlen: number,
-		n: FFIPointer,
-		k: FFIPointer
-	) -> number,
+	crypto_box_easy_afternm: (c: CPointer, m: CPointer, mlen: number, n: CPointer, k: CPointer) -> number,
 	crypto_box_open_easy_afternm: (
-		m: FFIPointer,
-		c: FFIPointer,
+		m: CPointer,
+		c: CPointer,
 		clen: number,
-		n: FFIPointer,
-		k: FFIPointer
+		n: CPointer,
+		k: CPointer
 	) -> number,
 
-	crypto_sign_keypair: (pk: FFIPointer, sk: FFIPointer) -> number,
-	crypto_sign_ed25519_sk_to_pk: (pk: FFIPointer, sk: FFIPointer) -> number,
+	crypto_sign_keypair: (pk: CPointer, sk: CPointer) -> number,
+	crypto_sign_ed25519_sk_to_pk: (pk: CPointer, sk: CPointer) -> number,
 
 	crypto_sign_detached: (
-		sig: FFIPointer,
-		signatureLengthPointer: FFIPointer,
-		m: FFIPointer,
+		sig: CPointer,
+		signatureLengthPointer: CPointer,
+		m: CPointer,
 		mlen: number,
-		sk: FFIPointer
+		sk: CPointer
 	) -> number,
-	crypto_sign_verify_detached: (sig: FFIPointer, m: FFIPointer, mlen: number, pk: FFIPointer) -> number,
+	crypto_sign_verify_detached: (sig: CPointer, m: CPointer, mlen: number, pk: CPointer) -> number,
 
 	crypto_generichash_statebytes: () -> number,
 
 	crypto_generichash: (
-		out: FFIPointer,
+		out: CPointer,
 		outlen: number,
-		in_: FFIPointer,
+		in_: CPointer,
 		inlen: number,
-		key: FFIPointer,
+		key: CPointer,
 		keylen: number
 	) -> number,
-	crypto_generichash_init: (state: FFIPointer, key: FFIPointer, keylen: number, outlen: number) -> number,
-	crypto_generichash_update: (state: FFIPointer, in_: FFIPointer, inlen: number) -> number,
-	crypto_generichash_final: (state: FFIPointer, out: FFIPointer, outlen: number) -> number,
+	crypto_generichash_init: (state: CPointer, key: CPointer, keylen: number, outlen: number) -> number,
+	crypto_generichash_update: (state: CPointer, in_: CPointer, inlen: number) -> number,
+	crypto_generichash_final: (state: CPointer, out: CPointer, outlen: number) -> number,
 
-	crypto_hash_sha256: (out: FFIPointer, in_: FFIPointer, inlen: number) -> number,
-	crypto_hash_sha512: (out: FFIPointer, in_: FFIPointer, inlen: number) -> number,
+	crypto_hash_sha256: (out: CPointer, in_: CPointer, inlen: number) -> number,
+	crypto_hash_sha512: (out: CPointer, in_: CPointer, inlen: number) -> number,
 
-	crypto_auth_keygen: (k: FFIPointer) -> (),
+	crypto_auth_keygen: (k: CPointer) -> (),
 
-	crypto_auth: (out: FFIPointer, in_: FFIPointer, inlen: number, k: FFIPointer) -> number,
-	crypto_auth_verify: (h: FFIPointer, in_: FFIPointer, inlen: number, k: FFIPointer) -> number,
+	crypto_auth: (out: CPointer, in_: CPointer, inlen: number, k: CPointer) -> number,
+	crypto_auth_verify: (h: CPointer, in_: CPointer, inlen: number, k: CPointer) -> number,
 
-	crypto_kdf_keygen: (key: FFIPointer) -> (),
+	crypto_kdf_keygen: (key: CPointer) -> (),
 
 	crypto_kdf_derive_from_key: (
-		subkey: FFIPointer,
+		subkey: CPointer,
 		subkeylen: number,
 		subkeyId: number,
-		ctx: FFIPointer,
-		key: FFIPointer
+		ctx: CPointer,
+		key: CPointer
 	) -> number,
 
 	crypto_pwhash: (
-		out: FFIPointer,
+		out: CPointer,
 		outlen: number,
-		passwd: FFIPointer,
+		passwd: CPointer,
 		passwdlen: number,
-		salt: FFIPointer,
+		salt: CPointer,
 		opslimit: number,
 		memlimit: number,
 		alg: number
 	) -> number,
 	crypto_pwhash_str: (
-		out: FFIPointer,
-		passwd: FFIPointer,
+		out: CPointer,
+		passwd: CPointer,
 		passwdlen: number,
 		opslimit: number,
 		memlimit: number
 	) -> number,
-	crypto_pwhash_str_verify: (str: FFIPointer, passwd: FFIPointer, passwdlen: number) -> number,
-	crypto_pwhash_str_needs_rehash: (str: FFIPointer, opslimit: number, memlimit: number) -> number,
+	crypto_pwhash_str_verify: (str: CPointer, passwd: CPointer, passwdlen: number) -> number,
+	crypto_pwhash_str_needs_rehash: (str: CPointer, opslimit: number, memlimit: number) -> number,
 
-	randombytes_buf: (buf: FFIPointer, size: number) -> (),
+	randombytes_buf: (buf: CPointer, size: number) -> (),
 	randombytes_uniform: (upperBound: number) -> number,
 
-	sodium_memcmp: (b1: FFIPointer, b2: FFIPointer, len: number) -> number,
-	sodium_memzero: (pnt: FFIPointer, len: number) -> (),
+	sodium_memcmp: (b1: CPointer, b2: CPointer, len: number) -> number,
+	sodium_memzero: (pnt: CPointer, len: number) -> (),
 
-	sodium_bin2hex: (hex: FFIPointer, hexMaxlen: number, bin: FFIPointer, binLen: number) -> FFIPointer,
+	sodium_bin2hex: (hex: CPointer, hexMaxlen: number, bin: CPointer, binLen: number) -> CPointer,
 	sodium_hex2bin: (
-		bin: FFIPointer,
+		bin: CPointer,
 		binMaxlen: number,
-		hex: FFIPointer,
+		hex: CPointer,
 		hexLen: number,
-		ignore: FFIPointer,
-		binLen: FFIPointer,
-		hexEnd: FFIPointer
+		ignore: CPointer,
+		binLen: CPointer,
+		hexEnd: CPointer
 	) -> number,
 
 	sodium_base64_encoded_len: (binLen: number, variant: number) -> number,
 	sodium_bin2base64: (
-		b64: FFIPointer,
+		b64: CPointer,
 		b64Maxlen: number,
-		bin: FFIPointer,
+		bin: CPointer,
 		binLen: number,
 		variant: number
-	) -> FFIPointer,
+	) -> CPointer,
 	sodium_base642bin: (
-		bin: FFIPointer,
+		bin: CPointer,
 		binMaxlen: number,
-		b64: FFIPointer,
+		b64: CPointer,
 		b64Len: number,
-		ignore: FFIPointer,
-		binLen: FFIPointer,
-		b64End: FFIPointer,
+		ignore: CPointer,
+		binLen: CPointer,
+		b64End: CPointer,
 		variant: number
 	) -> number,
 }

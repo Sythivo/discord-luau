@@ -1,7 +1,7 @@
-local frktest = require("../../../luau_packages/frktest")
-local logger = require("../luau_packages/logger")
-local opus = require("../luau_packages/opus")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local frktest = require("@frktest")
+local logger = require("@logger")
+local opus = require("@opus")
+local stdPolyfills = require("@std_polyfills")
 
 local Jitter = require("../src/jitter")
 

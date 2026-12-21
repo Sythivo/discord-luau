@@ -1,6 +1,6 @@
 local rule = require("../../src/automoderation/rule")
 local action = require("../../src/automoderation/action/action")
-local frktest = require("../../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local Rule = rule
 local Action = action

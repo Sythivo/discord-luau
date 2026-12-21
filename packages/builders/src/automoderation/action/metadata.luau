@@ -23,7 +23,7 @@
 	A custom message that will be shown to members when the action is taken.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local ActionMetadata = {}
 

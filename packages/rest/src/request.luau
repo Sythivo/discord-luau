@@ -1,6 +1,6 @@
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 
-local future = require("../luau_packages/future")
+local future = require("@future")
 
 --[=[
 	@class Rest.Request

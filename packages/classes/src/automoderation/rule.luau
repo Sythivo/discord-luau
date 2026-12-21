@@ -84,11 +84,11 @@
 	Array of channel IDs that are exempt from this automoderation rule.
 ]=]
 
-local future = require("../../luau_packages/future")
-local apiTypes = require("../../luau_packages/api_types")
-local state = require("../../luau_packages/state")
-local builders = require("../../luau_packages/builders")
-local rest = require("../../luau_packages/rest")
+local future = require("@future")
+local apiTypes = require("@api_types")
+local state = require("@state")
+local builders = require("@builders")
+local rest = require("@rest")
 
 local triggerMetadata = require("./trigger/metadata")
 local action = require("./action/action")

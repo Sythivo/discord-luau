@@ -176,10 +176,10 @@
 	@within Voice.DaveManager
 ]=]
 
-local dave = require("../luau_packages/dave")
-local logger = require("../luau_packages/logger")
-local apiTypes = require("../luau_packages/api_types")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local dave = require("@dave")
+local logger = require("@logger")
+local apiTypes = require("@api_types")
+local stdPolyfills = require("@std_polyfills")
 
 local daveLogger: logger.Logger
 local daveLoggerHasBeenSet = false

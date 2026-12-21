@@ -129,7 +129,7 @@
 	ID of the safety alerts channel.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local Guild = {}
 

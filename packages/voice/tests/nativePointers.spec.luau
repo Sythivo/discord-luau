@@ -1,8 +1,8 @@
-local frktest = require("../../../luau_packages/frktest")
-local dave = require("../luau_packages/dave")
-local opus = require("../luau_packages/opus")
-local sodium = require("../luau_packages/sodium")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local frktest = require("@frktest")
+local dave = require("@dave")
+local opus = require("@opus")
+local sodium = require("@sodium")
+local stdPolyfills = require("@std_polyfills")
 
 local SELF_USER_ID = "1111111111111111111"
 local KEY_SIZE = 32

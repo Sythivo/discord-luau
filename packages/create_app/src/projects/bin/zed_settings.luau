@@ -1,4 +1,4 @@
-local StdPolyfills = require("../../../luau_packages/std_polyfills")
+local StdPolyfills = require("@std_polyfills")
 
 return function()
 	return StdPolyfills.serde.encode("json", {

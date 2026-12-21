@@ -42,7 +42,7 @@
 	The unix timestamp in milliseconds when the clock was made.
 ]=]
 
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 
 local VIRTUAL_TIME_SCALE = 0.01
 local WAIT_FOR_POLL_SECONDS = 0.25

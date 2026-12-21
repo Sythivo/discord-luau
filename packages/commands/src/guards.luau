@@ -4,7 +4,7 @@
 	Built-in guards for common access control patterns.
 ]=]
 
-local classes = require("../luau_packages/classes")
+local classes = require("@classes")
 
 local Guards = {}
 

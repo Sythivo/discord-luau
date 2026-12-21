@@ -31,7 +31,7 @@
 	The guild's badge icon hash
 ]=]
 
-local apiTypes = require("../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local PrimaryGuild = {}
 

@@ -2,7 +2,7 @@
 	@class Types.interaction
 ]=]
 
-local util = require("../luau_packages/util")
+local util = require("@util")
 
 local InteractionType = table.freeze(util.tableReflect({
 	Ping = 1,

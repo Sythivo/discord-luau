@@ -8,7 +8,7 @@
 	https://discord.com/developers/docs/resources/application#application-object-application-flags
 ]=]
 
-local bit = require("../../luau_packages/bit")
+local bit = require("@bit")
 
 local ApplicationBitflag = {}
 

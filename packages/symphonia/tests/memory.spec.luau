@@ -1,5 +1,5 @@
-local frktest = require("../../../luau_packages/frktest")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local frktest = require("@frktest")
+local stdPolyfills = require("@std_polyfills")
 
 local symphonia = require("../src")
 local SymphoniaBuffer = require("../src/buffer")
@@ -57,7 +57,7 @@ local function countNativeMemory(work: () -> ()): (number, number)
 
 			return originalAlloc(size)
 		end
-		SymphoniaBuffer.free = function(pointer: FFIPointer)
+		SymphoniaBuffer.free = function(pointer: CPointer)
 			frees += 1
 
 			originalFree(pointer)
@@ -188,7 +188,7 @@ return function()
 			local succeeded: boolean?
 			local failure: unknown
 			local allocations, frees = countNativeMemory(function()
-				SymphoniaBuffer.read = function(_pointer: FFIPointer, _length: number): buffer
+				SymphoniaBuffer.read = function(_pointer: CPointer, _length: number): buffer
 					error("simulated failure while building the decoder", 0)
 				end
 				succeeded, failure = pcall(symphonia.decoder.fromBuffer, bytes)

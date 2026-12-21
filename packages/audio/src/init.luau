@@ -1,4 +1,4 @@
-local symphonia = require("./luau_packages/symphonia")
+local symphonia = require("@symphonia")
 
 local player = require("@self/player")
 local source = require("@self/source")

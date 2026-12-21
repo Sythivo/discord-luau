@@ -149,8 +149,8 @@
 	The maximum attachment size in bytes for this interaction, varies by guild boost tier and the invoking user's Nitro status.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
-local state = require("../../../luau_packages/state")
+local apiTypes = require("@api_types")
+local state = require("@state")
 
 local data = require("../data")
 local unavailableGuild = require("../../guild/unavailableGuild")

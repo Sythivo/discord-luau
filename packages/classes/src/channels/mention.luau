@@ -35,7 +35,7 @@
 	The ID of the guild (server) that the mentioned channel belongs to. This is a Discord snowflake ID.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local ChannelMention = {}
 

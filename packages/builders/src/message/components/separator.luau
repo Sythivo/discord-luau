@@ -19,7 +19,7 @@
 	Spacing size: 1 for small, 2 for large.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local Separator = {}
 

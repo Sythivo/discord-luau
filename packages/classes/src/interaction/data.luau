@@ -77,9 +77,9 @@
 	An array of component objects that were included in this interaction.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
-local state = require("../../luau_packages/state")
+local state = require("@state")
 
 local button = require("../message/components/button")
 local textInput = require("../message/components/textInput")

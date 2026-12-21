@@ -76,8 +76,8 @@
 	Components in the forwarded message
 ]=]
 
-local stdPolyfills = require("../../luau_packages/std_polyfills")
-local apiTypes = require("../../luau_packages/api_types")
+local stdPolyfills = require("@std_polyfills")
+local apiTypes = require("@api_types")
 
 local user = require("../user")
 local embed = require("../embed/embed")

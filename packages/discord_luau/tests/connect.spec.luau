@@ -1,6 +1,6 @@
-local frktest = require("../../../luau_packages/frktest")
-local stdPolyfills = require("../luau_packages/std_polyfills")
-local discordStub = require("../luau_packages/discord_stub")
+local frktest = require("@frktest")
+local stdPolyfills = require("@std_polyfills")
+local discordStub = require("@discord_stub")
 
 local discordLuau = require("../src/init")
 
@@ -35,7 +35,7 @@ return function()
 			stub:createHttpServer(function(request)
 				if request.path == "/api/v10/gateway/bot" then
 					return {
-						status_code = 401,
+						status = 401,
 						headers = { ["content-type"] = "application/json" },
 						body = '{"message":"401: Unauthorized","code":0}',
 					}

@@ -1,12 +1,12 @@
-local future = require("../luau_packages/future")
-local stdPolyfills = require("../luau_packages/std_polyfills")
-local apiTypes = require("../luau_packages/api_types")
-local state = require("../luau_packages/state")
-local rest = require("../luau_packages/rest")
-local logger = require("../luau_packages/logger")
-local emitter = require("../luau_packages/emitter")
-local classes = require("../luau_packages/classes")
-local builders = require("../luau_packages/builders")
+local future = require("@future")
+local stdPolyfills = require("@std_polyfills")
+local apiTypes = require("@api_types")
+local state = require("@state")
+local rest = require("@rest")
+local logger = require("@logger")
+local emitter = require("@emitter")
+local classes = require("@classes")
+local builders = require("@builders")
 
 local DISCORD_VERSION = 10
 

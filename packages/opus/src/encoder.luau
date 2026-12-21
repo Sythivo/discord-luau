@@ -11,19 +11,19 @@
 ]=]
 
 --[=[
-	@prop handle FFIPointer
+	@prop handle CPointer
 	@within Opus.Encoder
 ]=]
 
 --[=[
-	@prop pcmPointer FFIPointer
+	@prop pcmPointer CPointer
 	@within Opus.Encoder
 
 	Native buffer that each PCM frame is copied into before encoding, reused for every call.
 ]=]
 
 --[=[
-	@prop outputPointer FFIPointer
+	@prop outputPointer CPointer
 	@within Opus.Encoder
 
 	Native buffer that libopus writes the encoded packet into, reused for every call.
@@ -254,9 +254,9 @@ end
 export type Signal = "auto" | "voice" | "music"
 
 export type Encoder = typeof(Encoder.Prototype) & {
-	handle: FFIPointer,
-	pcmPointer: FFIPointer,
-	outputPointer: FFIPointer,
+	handle: CPointer,
+	pcmPointer: CPointer,
+	outputPointer: CPointer,
 	sampleRate: number,
 	channels: number,
 	application: number,

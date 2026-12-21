@@ -62,12 +62,12 @@
 	@within State.Rest
 ]=]
 
-local secret = require("../luau_packages/secret")
-local formdata = require("../luau_packages/formdata")
-local stdPolyfills = require("../luau_packages/std_polyfills")
-local utils = require("../luau_packages/utils")
-local rest = require("../luau_packages/rest")
-local logger = require("../luau_packages/logger")
+local secret = require("@secret")
+local formdata = require("@formdata")
+local stdPolyfills = require("@std_polyfills")
+local utils = require("@utils")
+local rest = require("@rest")
+local logger = require("@logger")
 
 local WARN_AFTER = 5
 

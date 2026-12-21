@@ -106,9 +106,9 @@
 	@within Voice.Jitter
 ]=]
 
-local logger = require("../luau_packages/logger")
-local opus = require("../luau_packages/opus")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local logger = require("@logger")
+local opus = require("@opus")
+local stdPolyfills = require("@std_polyfills")
 
 local FRAME_DURATION = 0.02
 local BUFFER_DEPTH = 4

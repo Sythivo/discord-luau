@@ -1,4 +1,4 @@
-local frktest = require("../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local stdPolyfills = require("../src")
 
@@ -18,16 +18,16 @@ if stdPolyfills.runtime.getRuntime() ~= "Zune" then
 	end
 end
 
-local function bindPeer(): NetworkSocket
-	local peer = zune.net.createSocket(zune.net.ADDRF.INET, zune.net.SOCKF.DGRAM, zune.net.IPPROTO.UDP)
+local function bindPeer(): Socket
+	local peer = zune.net.openSocket("ipv4", "dgram", "udp")
 
-	peer:bindIp(LOOPBACK_ADDRESS, 0)
+	peer:bindAddress(LOOPBACK_ADDRESS, 0)
 
 	return peer
 end
 
-local function openSocket(peer: NetworkSocket): stdPolyfills.UdpSocket
-	local opened, udpSocket = pcall(stdPolyfills.net.udpSocket, LOOPBACK_ADDRESS, peer:getName().port)
+local function openSocket(peer: Socket): stdPolyfills.UdpSocket
+	local opened, udpSocket = pcall(stdPolyfills.net.udpSocket, LOOPBACK_ADDRESS, peer:localAddress().port :: number)
 
 	if not opened then
 		peer:close()
@@ -38,11 +38,17 @@ local function openSocket(peer: NetworkSocket): stdPolyfills.UdpSocket
 	return udpSocket
 end
 
-local function answerFirstDatagram(peer: NetworkSocket, answer: (address: NetworkAddress) -> ())
+local function answerFirstDatagram(peer: Socket, answer: (address: NetworkAddress) -> ())
 	stdPolyfills.task.spawn(function()
-		local received, address, request = pcall(peer.recvMsg, peer, MAX_PACKET_SIZE)
+		local receiveBuffer = buffer.create(MAX_PACKET_SIZE)
+		local received, byteCount, address, receiveError = pcall(peer.recvFrom, peer, receiveBuffer)
 
-		if received and buffer.tostring(request) == REQUEST then
+		if
+			received
+			and not receiveError
+			and address
+			and buffer.readstring(receiveBuffer, 0, byteCount :: number) == REQUEST
+		then
 			answer(address)
 		end
 	end)
@@ -86,7 +92,7 @@ return function()
 			local read = readOnce(udpSocket)
 
 			answerFirstDatagram(peer, function(address)
-				peer:sendMsg(address.port, address.address, "reply")
+				peer:sendToAddress(address.address, address.port :: number, "reply")
 			end)
 			udpSocket.send(buffer.fromstring(REQUEST))
 			waitForRead(read)
@@ -104,8 +110,8 @@ return function()
 			local read = readOnce(udpSocket)
 
 			answerFirstDatagram(peer, function(address)
-				stranger:sendMsg(address.port, address.address, "stranger")
-				peer:sendMsg(address.port, address.address, "reply")
+				stranger:sendToAddress(address.address, address.port :: number, "stranger")
+				peer:sendToAddress(address.address, address.port :: number, "reply")
 			end)
 			udpSocket.send(buffer.fromstring(REQUEST))
 			waitForRead(read)
@@ -125,14 +131,16 @@ return function()
 			local returned = 0
 
 			stdPolyfills.task.spawn(function()
-				while #received < OVERLAPPING_SENDS do
-					local succeeded, _address, datagram = pcall(peer.recvMsg, peer, MAX_PACKET_SIZE)
+				local receiveBuffer = buffer.create(MAX_PACKET_SIZE)
 
-					if not succeeded then
+				while #received < OVERLAPPING_SENDS do
+					local succeeded, byteCount, _address, receiveError = pcall(peer.recvFrom, peer, receiveBuffer)
+
+					if not succeeded or receiveError then
 						break
 					end
 
-					table.insert(received, buffer.tostring(datagram))
+					table.insert(received, buffer.readstring(receiveBuffer, 0, byteCount :: number))
 				end
 			end)
 

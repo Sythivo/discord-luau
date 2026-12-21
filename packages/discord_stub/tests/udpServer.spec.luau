@@ -1,54 +1,64 @@
-local frktest = require("../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local discordStub = require("../src/init")
 
-local UNSET_ADDRESS: NetworkAddress = { family = 0, port = 0, address = "::" }
-local CLIENT_ADDRESS: NetworkAddress = { family = 2, port = 50000, address = "127.0.0.1" }
+local UNSET_ADDRESS: NetworkAddress = { port = 0, address = "::" }
+local CLIENT_ADDRESS: NetworkAddress = { port = 50000, address = "127.0.0.1" }
 local KEEPALIVE_SIZE = 5
 local OVERLAPPING_SENDS = 8
 
 local test = frktest.test
 local check = frktest.assert.check
 
-local function openClient(port: number): NetworkSocket
-	local client = zune.net.createSocket(zune.net.ADDRF.INET, zune.net.SOCKF.DGRAM, zune.net.IPPROTO.UDP)
+local function openClient(port: number): Socket
+	local client = zune.net.openSocket("ipv4", "dgram", "udp")
 
-	client:connect("127.0.0.1", port)
-
-	return client
-end
-
-local function bindClient(): NetworkSocket
-	local client = zune.net.createSocket(zune.net.ADDRF.INET, zune.net.SOCKF.DGRAM, zune.net.IPPROTO.UDP)
-
-	client:bindIp("127.0.0.1", 0)
+	client:connectAddress("127.0.0.1", port)
 
 	return client
 end
 
-local function receiveMessagesInto(client: NetworkSocket, replies: { buffer })
+local function bindClient(): Socket
+	local client = zune.net.openSocket("ipv4", "dgram", "udp")
+
+	client:bindAddress("127.0.0.1", 0)
+
+	return client
+end
+
+local function receiveMessagesInto(client: Socket, replies: { buffer })
 	zune.task.spawn(function()
-		while client:isOpen() do
-			local received, _address, reply = pcall(client.recvMsg, client, 65536)
+		local receiveBuffer = buffer.create(65536)
 
-			if not received then
+		while client.open do
+			local received, byteCount, _address, receiveError = pcall(client.recvFrom, client, receiveBuffer)
+
+			if not received or receiveError then
 				break
 			end
 
+			local reply = buffer.create(byteCount :: number)
+
+			buffer.copy(reply, 0, receiveBuffer, 0, byteCount :: number)
 			table.insert(replies, reply)
 		end
 	end)
 end
 
-local function receiveInto(client: NetworkSocket, replies: { buffer })
+local function receiveInto(client: Socket, replies: { buffer })
 	zune.task.spawn(function()
-		while client:isOpen() do
-			local received, reply = pcall(client.recv, client, 65536)
+		local receiveBuffer = buffer.create(65536)
 
-			if not received then
+		while client.open do
+			local received, byteCount, receiveError = pcall(client.recv, client, receiveBuffer)
+
+			if not received or receiveError then
 				break
 			end
 
+			local reply = buffer.create(byteCount :: number)
+
+			buffer.copy(reply, 0, receiveBuffer, 0, byteCount :: number)
 			table.insert(replies, reply)
 		end
 	end)
@@ -81,23 +91,34 @@ local function runScriptedReceives(
 	udp: discordStub.UdpServer,
 	receives: { () -> (NetworkAddress, buffer) }
 ): { SentDatagram }
-	local realSocket = udp.socket :: NetworkSocket
+	local realSocket = udp.socket :: Socket
 	local sent: { SentDatagram } = {}
 	local scripted = {}
 
-	function scripted.recvMsg(_socket: any, _maxSize: number?): (NetworkAddress, buffer)
+	function scripted.recvFrom(_socket: any, dest: buffer): (number, NetworkAddress?, string?)
 		local receive = table.remove(receives, 1)
 
 		if not receive then
 			udp.socket = nil
-			error("Canceled", 0)
+			return 0, nil, "Canceled"
 		end
 
-		return receive()
+		local address, data = receive()
+		local length = buffer.len(data)
+
+		if length > 0 then
+			buffer.copy(dest, 0, data, 0, length)
+		end
+
+		return length, address, nil
 	end
 
-	function scripted.sendMsg(_socket: any, port: number, address: string, data: buffer)
-		table.insert(sent, { address = address, port = port, length = buffer.len(data) })
+	function scripted.sendToAddress(_socket: any, address: string, port: number, data: buffer): (number, string?)
+		local length = buffer.len(data)
+
+		table.insert(sent, { address = address, port = port, length = length })
+
+		return length, nil
 	end
 
 	udp.socket = scripted :: any
@@ -127,7 +148,7 @@ return function()
 				end, 30))
 
 				local reply = replies[1]
-				local clientPort = client:getName().port
+				local clientPort = client:localAddress().port :: number
 
 				check.equal(buffer.len(reply), 74)
 				check.equal(buffer.readu8(reply, 0), 0x00)
@@ -219,7 +240,7 @@ return function()
 			local returned = 0
 
 			receiveMessagesInto(client, replies)
-			client:sendMsg(udp.port, "127.0.0.1", keepalivePacket())
+			client:sendToAddress("127.0.0.1", udp.port, keepalivePacket())
 
 			check.is_true(stub.clock:waitFor(function()
 				return #replies == 1
@@ -259,7 +280,7 @@ return function()
 			local waiting = { done = false, failed = false }
 
 			receiveMessagesInto(client, replies)
-			client:sendMsg(udp.port, "127.0.0.1", keepalivePacket())
+			client:sendToAddress("127.0.0.1", udp.port, keepalivePacket())
 
 			check.is_true(stub.clock:waitFor(function()
 				return #replies == 1

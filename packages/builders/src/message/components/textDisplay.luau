@@ -13,7 +13,7 @@
 	The markdown text content to display.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local TextDisplay = {}
 

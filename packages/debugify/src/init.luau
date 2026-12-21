@@ -1,5 +1,5 @@
-local CliBuilder = require("@self/../luau_packages/cli_builder")
-local StdPolyfills = require("@self/../luau_packages/std_polyfills")
+local CliBuilder = require("@cli_builder")
+local StdPolyfills = require("@std_polyfills")
 
 local infoCommand = require("@self/commands/info")
 local captureCommand = require("@self/commands/capture")

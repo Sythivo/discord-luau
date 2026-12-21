@@ -1,5 +1,6 @@
-local frktest = require("../../../luau_packages/frktest")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local frktest = require("@frktest")
+local stdPolyfills = require("@std_polyfills")
+local websocketClient = require("@zune/net/http/websocket")
 
 local discordStub = require("../src/init")
 
@@ -8,14 +9,15 @@ local MODE = "aead_xchacha20_poly1305_rtpsize"
 local test = frktest.test
 local check = frktest.assert.check
 
-local function connect(url: string, messages: { Message }, closed: { number }): HttpWebSocket
-	return zune.net.http.websocket(url, {
+local function connect(url: string, messages: { Message }, closed: { number }): websocketClient.Socket
+	return websocketClient.connect(url, {
 		message = function(_, message)
+			local raw = message :: string | buffer
 			local decoded, payload = pcall(function()
-				return stdPolyfills.serde.decode("json", message)
+				return stdPolyfills.serde.decode("json", raw)
 			end)
 
-			table.insert(messages, { raw = message, payload = if decoded then payload else nil })
+			table.insert(messages, { raw = raw, payload = if decoded then payload else nil })
 		end,
 		close = function(_, code)
 			table.insert(closed, code)
@@ -23,7 +25,7 @@ local function connect(url: string, messages: { Message }, closed: { number }): 
 	})
 end
 
-local function sendPayload(socket: HttpWebSocket, payload: any)
+local function sendPayload(socket: websocketClient.Socket, payload: any)
 	socket:send(stdPolyfills.serde.encode("json", payload))
 end
 
@@ -524,7 +526,7 @@ return function()
 			connect(voice.url, messages, {})
 
 			check.is_false(refused)
-			check.equal(failure, "UpgradeFailed")
+			check.equal(failure, "upgrade failed")
 			check.equal(voice.refuseUpgrades, 0)
 			check.is_true(stub.clock:waitFor(function()
 				return findOp(messages, 8)

@@ -70,7 +70,7 @@
 	Whether this select menu is disabled. Defaults to false if not set.
 ]=]
 
-local apiTypes = require("../../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local option = require("./option")
 local defaultValue = require("./defaultValue")

@@ -20,15 +20,15 @@ local ffi = {}
 	and `args` values in `dlopen`, `closure`, and `fn` definitions. Available types: `void`,
 	`i8`, `u8`, `i16`, `u16`, `i32`, `u32`, `i64`, `u64`, `float`, `double`, `pointer`.
 ]=]
-function ffi.getTypes(): _zune_ffi_types
+function ffi.getTypes(): FFITypes
 	local target = runtime.assertRuntime()
 
 	if target == "Zune" then
-		return require("./zune/ffi").types
+		return require("./zune/ffi").types :: any
 	elseif target == "Lune" then
 		error(`The Lune runtime does not support FFI`)
 	elseif target == "Eryx" then
-		return require("./eryx/ffi").getTypes()
+		return require("./eryx/ffi").getTypes() :: any
 	elseif target == "Roblox" then
 		error(`FFI is not available on Roblox`)
 	elseif target == "Lute" then
@@ -45,7 +45,7 @@ end
 	the returned pointer, and never declare a function that can return NULL with a tagged return: Zune shares one
 	null object between every library in the process, so a tag on it breaks every later call that passes NULL.
 ]=]
-function ffi.getNull(): FFIPointer
+function ffi.getNull(): CPointer
 	local target = runtime.assertRuntime()
 
 	if target == "Zune" then
@@ -149,8 +149,8 @@ end
 	@within StdPolyfills.ffi
 
 	Defines a C struct layout from an ordered list of named fields. Each entry is a
-	single-key table mapping the field name to its `FFIAnyDataType`. Returns an
-	`FFIStructureType` you can pass to `create` or use with `:new()` to allocate an
+	single-key table mapping the field name to its `AnyCType`. Returns a
+	`CStructureType` you can pass to `create` or use with `:new()` to allocate an
 	initialised buffer.
 
 	```lua
@@ -158,7 +158,7 @@ end
 	local v = Vec2:new({ x = 1, y = 2 })
 	```
 ]=]
-function ffi.struct(fields: { { [string]: FFIAnyDataType } }): FFIStructureType
+function ffi.struct(fields: { { [string]: AnyCType } }): CStructureType
 	local target = runtime.assertRuntime()
 
 	if target == "Zune" then
@@ -180,7 +180,7 @@ end
 	@within StdPolyfills.ffi
 
 	Wraps a Luau function as a C-callable function pointer. The `definition` describes the C
-	signature the native side will use to call back into Luau. Returns an `FFIPointer` that
+	signature the native side will use to call back into Luau. Returns a `CPointer` that
 	remains valid until garbage-collected; retain it for the lifetime of any native code that
 	may invoke it.
 
@@ -191,7 +191,7 @@ end
 	)
 	```
 ]=]
-function ffi.closure(definition: FFIFunctionDefinition, handler: (...any) -> any): FFIPointer
+function ffi.closure(definition: FFIFunctionDefinition, handler: (...any) -> any): CPointer
 	local target = runtime.assertRuntime()
 
 	if target == "Zune" then
@@ -212,10 +212,10 @@ end
 --[=[
 	@within StdPolyfills.ffi
 
-	Wraps a raw `FFIPointer` to a C function as a callable Luau function according to
+	Wraps a raw `CPointer` to a C function as a callable Luau function according to
 	`definition`. Useful when a library hands you a function pointer at runtime.
 ]=]
-function ffi.fn(definition: FFIFunctionDefinition, srcPtr: FFIPointer): (...any) -> any
+function ffi.fn(definition: FFIFunctionDefinition, srcPtr: CPointer): (...any) -> any
 	local target = runtime.assertRuntime()
 
 	if target == "Zune" then
@@ -237,10 +237,10 @@ end
 	@within StdPolyfills.ffi
 
 	Allocates `size` bytes of native memory aligned to `alignment` bytes (defaults to 1).
-	Returns an `FFIPointer` to the allocation. Must be freed with `ffi.free` when no
+	Returns a `CPointer` to the allocation. Must be freed with `ffi.free` when no
 	longer needed.
 ]=]
-function ffi.alloc(size: number, alignment: number?): FFIPointer
+function ffi.alloc(size: number, alignment: number?): CPointer
 	local target = runtime.assertRuntime()
 
 	if target == "Zune" then
@@ -264,7 +264,7 @@ end
 	Allocates native memory large enough for a value of `dataType` and returns a pointer to
 	it. Useful for allocating out-parameter slots (`size_t*`, `uint8_t**`, etc.).
 ]=]
-function ffi.create(dataType: FFIAnyDataType): FFIPointer
+function ffi.create(dataType: AnyCType): CPointer
 	local target = runtime.assertRuntime()
 
 	if target == "Zune" then
@@ -291,7 +291,7 @@ end
 	On Zune the block goes back to a pool that `alloc` and `dupe` reuse, instead of being returned to the
 	system allocator (see `zune/ffi.luau`).
 ]=]
-function ffi.free(src: FFIPointer): ()
+function ffi.free(src: CPointer): ()
 	local target = runtime.assertRuntime()
 
 	if target == "Zune" then
@@ -312,10 +312,10 @@ end
 --[=[
 	@within StdPolyfills.ffi
 
-	Copies a Luau `buffer`, `FFIPointer`, or `vector` into a freshly allocated native memory
+	Copies a Luau `buffer`, `CPointer`, or `vector` into a freshly allocated native memory
 	region and returns a pointer to the copy.
 ]=]
-function ffi.dupe(src: buffer | FFIPointer | vector): FFIPointer
+function ffi.dupe(src: buffer | CPointer | vector): CPointer
 	local target = runtime.assertRuntime()
 
 	if target == "Zune" then
@@ -338,7 +338,7 @@ end
 
 	Returns a pointer to the memory backing `src`. Use `dupe` instead if you need an owned copy.
 ]=]
-function ffi.ptr(src: FFIPointer): FFIPointer
+function ffi.ptr(src: CPointer): CPointer
 	local target = runtime.assertRuntime()
 
 	if target == "Zune" then
@@ -359,10 +359,10 @@ end
 --[=[
 	@within StdPolyfills.ffi
 
-	Constructs an `FFIPointer` from a raw address stored in an 8-byte `buffer` (little-endian
+	Constructs a `CPointer` from a raw address stored in an 8-byte `buffer` (little-endian
 	`uint64`). Use this to materialise a pointer returned as a `buffer` by `readu64`.
 ]=]
-function ffi.ptrFromAddress(src: buffer): FFIPointer
+function ffi.ptrFromAddress(src: buffer): CPointer
 	local target = runtime.assertRuntime()
 
 	if target == "Zune" then
@@ -407,11 +407,11 @@ end
 --[=[
 	@within StdPolyfills.ffi
 
-	Returns an `FFIPointer` to the current Lua state. When `mainthread` is `true`, returns
+	Returns a `CPointer` to the current Lua state. When `mainthread` is `true`, returns
 	the main thread's state rather than the current coroutine's. Required for some C APIs
 	that expect a `lua_State*`.
 ]=]
-function ffi.getLuaState(mainthread: boolean?): FFIPointer
+function ffi.getLuaState(mainthread: boolean?): CPointer
 	local target = runtime.assertRuntime()
 
 	if target == "Zune" then
@@ -429,11 +429,24 @@ function ffi.getLuaState(mainthread: boolean?): FFIPointer
 	error(`Out of reach`)
 end
 
-export type _zune_ffi_types = any
-export type FFIPointer = any
-export type FFILibrary = any
-export type FFIFunctionDefinition = any
-export type FFIStructureType = any
-export type FFIAnyDataType = any
+export type FFITypes = {
+	void: CType,
+	i8: CType,
+	u8: CType,
+	i16: CType,
+	u16: CType,
+	i32: CType,
+	u32: CType,
+	i64: CType,
+	u64: CType,
+	f32: CType,
+	f64: CType,
+	pointer: CPointerType,
+}
+export type FFILibrary = { [string]: any }
+export type FFIFunctionDefinition = {
+	returns: any,
+	args: { any },
+}
 
 return ffi

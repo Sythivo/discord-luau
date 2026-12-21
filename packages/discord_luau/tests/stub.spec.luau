@@ -1,6 +1,6 @@
-local frktest = require("../../../luau_packages/frktest")
-local stdPolyfills = require("../luau_packages/std_polyfills")
-local discordStub = require("../luau_packages/discord_stub")
+local frktest = require("@frktest")
+local stdPolyfills = require("@std_polyfills")
+local discordStub = require("@discord_stub")
 
 local discordLuau = require("../src/init")
 

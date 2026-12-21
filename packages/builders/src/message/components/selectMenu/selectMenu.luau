@@ -25,7 +25,7 @@
 	Array of channel types that can be selected
 ]=]
 
-local apiTypes = require("../../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local defaultValue = require("./defaultValue")
 local option = require("./option")

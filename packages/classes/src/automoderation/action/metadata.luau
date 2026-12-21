@@ -29,7 +29,7 @@
 	A custom message that will be displayed to members when their message is blocked. Maximum 150 characters.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local ActionMetadata = {}
 

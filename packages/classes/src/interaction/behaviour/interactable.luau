@@ -29,11 +29,11 @@
 	Whether this interaction has been deferred.
 ]=]
 
-local state = require("../../../luau_packages/state")
-local apiTypes = require("../../../luau_packages/api_types")
-local future = require("../../../luau_packages/future")
-local builders = require("../../../luau_packages/builders")
-local rest = require("../../../luau_packages/rest")
+local state = require("@state")
+local apiTypes = require("@api_types")
+local future = require("@future")
+local builders = require("@builders")
+local rest = require("@rest")
 
 local message = require("../../message/message")
 

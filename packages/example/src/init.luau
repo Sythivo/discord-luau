@@ -1,6 +1,6 @@
-local discordLuau = require("@self/../luau_packages/discord")
-local discordBuilders = require("@self/../luau_packages/builders")
-local audio = require("@self/../luau_packages/audio")
+local discordLuau = require("@discord")
+local discordBuilders = require("@builders")
+local audio = require("@audio")
 
 local env = require("@self/../../../.env")
 

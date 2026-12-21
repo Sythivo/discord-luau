@@ -1,6 +1,6 @@
 local selectMenu = require("../../../../src/message/components/selectMenu/selectMenu")
-local frktest = require("../../../../../../luau_packages/frktest")
-local apiTypes = require("../../../../luau_packages/api_types")
+local frktest = require("@frktest")
+local apiTypes = require("@api_types")
 
 local SelectMenu = selectMenu
 local test = frktest.test

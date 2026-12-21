@@ -67,7 +67,7 @@
 	The URL used to execute this webhook.
 ]=]
 
-local apiTypes = require("../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local user = require("./user")
 

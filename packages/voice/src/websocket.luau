@@ -1,7 +1,7 @@
-local stdPolyfills = require("../luau_packages/std_polyfills")
-local future = require("../luau_packages/future")
-local logger = require("../luau_packages/logger")
-local apiTypes = require("../luau_packages/api_types")
+local stdPolyfills = require("@std_polyfills")
+local future = require("@future")
+local logger = require("@logger")
+local apiTypes = require("@api_types")
 
 local NORMAL_CLOSE_CODE = 1000
 local JSON_OPENING_BRACE = string.byte("{")

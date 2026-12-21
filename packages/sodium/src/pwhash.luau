@@ -10,11 +10,11 @@
 local Sys = require("./sys")
 local Buffer = require("./buffer")
 
-local function dupePassword(password: buffer): (FFIPointer, number)
+local function dupePassword(password: buffer): (CPointer, number)
 	return Buffer.dupe(password), buffer.len(password)
 end
 
-local function makeHashStringBuffer(hashString: string): FFIPointer
+local function makeHashStringBuffer(hashString: string): CPointer
 	if #hashString >= Sys.pwhash.STR_BYTES then
 		error(`pwhash: hash string too long ({#hashString} bytes, max {Sys.pwhash.STR_BYTES - 1})`)
 	end

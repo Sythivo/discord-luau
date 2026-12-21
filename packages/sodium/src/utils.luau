@@ -45,7 +45,7 @@ end
 	Zeroes `length` bytes at `pointer` in a way the compiler cannot optimise away.
 	Operates on FFI-allocated memory only; for Luau buffers use `buffer.fill` instead.
 ]=]
-function Utils.Interface.memzero(pointer: FFIPointer, length: number)
+function Utils.Interface.memzero(pointer: CPointer, length: number)
 	Sys.lib.sodium_memzero(pointer, length)
 end
 

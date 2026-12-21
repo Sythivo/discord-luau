@@ -25,7 +25,7 @@
 	Whether this field should be displayed inline with other fields.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local Field = {}
 

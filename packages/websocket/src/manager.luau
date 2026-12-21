@@ -10,14 +10,14 @@
 	@external future https://yetanotherclown.github.io/luau-futures/
 ]=]
 
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 
-local emitter = require("../luau_packages/emitter")
-local future = require("../luau_packages/future")
-local logger = require("../luau_packages/logger")
+local emitter = require("@emitter")
+local future = require("@future")
+local logger = require("@logger")
 
-local apiTypes = require("../luau_packages/api_types")
-local secret = require("../luau_packages/secret")
+local apiTypes = require("@api_types")
+local secret = require("@secret")
 
 local shard = require("./shard")
 

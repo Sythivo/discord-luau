@@ -26,7 +26,7 @@
 	@within Classes.Activity.Emoji
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local ActivityEmoji = {}
 

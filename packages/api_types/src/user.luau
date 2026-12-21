@@ -2,7 +2,7 @@
 	@class Types.user
 ]=]
 
-local util = require("../luau_packages/util")
+local util = require("@util")
 
 local NitroType = table.freeze(util.tableReflect({
 	None = 0,

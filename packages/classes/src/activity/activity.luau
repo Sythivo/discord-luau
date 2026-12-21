@@ -112,7 +112,7 @@
 	Custom buttons shown in the Rich Presence
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local activityAssets = require("./activityAssets")
 local activityButton = require("./activityButton")

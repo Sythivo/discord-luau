@@ -2,8 +2,8 @@
 	@class Types.message
 ]=]
 
-local bit = require("../luau_packages/bit")
-local util = require("../luau_packages/util")
+local bit = require("@bit")
+local util = require("@util")
 
 local MessageType = table.freeze(util.tableReflect({
 	Default = 0,

@@ -6,8 +6,8 @@
 	Prefer the higher-level `Encoder` and `Decoder` classes over calling `lib` directly.
 ]=]
 
-local binary = require("../luau_packages/binary")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local binary = require("@binary")
+local stdPolyfills = require("@std_polyfills")
 
 local CHECKSUMS: { [string]: string } = {
 	["linux-arm64"] = "sha256:4cb8a22124493de4ab5098c45bd796da3064cfdbeefc25db7a2a7ece7bee5716",
@@ -74,28 +74,64 @@ local function makeStub(name: string): any
 	})
 end
 
+local function resolvePackagedBinary(): string?
+	if stdPolyfills.runtime.getRuntime() ~= "Zune" then
+		return nil
+	end
+
+	if zune.compiled then
+		local directory = zune.fs.path.dirname(zune.process.getExePath()) or "."
+		local candidate = zune.fs.path.resolve(directory, `{zune.c.prefix}opus.{zune.c.suffix}`)
+
+		if stdPolyfills.fileSystem.isFile(candidate) then
+			return candidate
+		end
+	end
+
+	local ok, relativePath = pcall(function()
+		return require("./.bin")
+	end)
+
+	if ok and type(relativePath) == "string" then
+		local script = require("@zune/script")
+		local candidate = script.relative(relativePath)
+
+		if stdPolyfills.fileSystem.isFile(candidate) then
+			return candidate
+		end
+	end
+
+	return nil
+end
+
 local function loadLibrary(): Lib
 	local types = stdPolyfills.ffi.getTypes()
 	local void = types.void
 	local i32 = types.i32
 	local pointer = types.pointer
-	local platform = stdPolyfills.process.getPlatform()
-	local rawArchitecture = stdPolyfills.process.getArch()
-	local architecture = if rawArchitecture == "aarch64"
-		then "arm64"
-		elseif rawArchitecture == "x86" then "x86"
-		else "x64"
-	local result = binary.load({
-		id = "libopus",
-		version = "0.0.5",
-		url = "https://raw.githubusercontent.com/DiscordLuau/discord-luau/refs/tags/opus-{version}/packages/opus/binaries/{os}-{arch}/libopus{ext}",
-		checksum = CHECKSUMS[`{platform}-{architecture}`]
-			or error(`Unsupported platform '{platform}-{architecture}' for libopus`),
-		allowSystem = false,
-	})
+	local libraryPath = resolvePackagedBinary()
+
+	if not libraryPath then
+		local platform = stdPolyfills.process.getPlatform()
+		local rawArchitecture = stdPolyfills.process.getArch()
+		local architecture = if rawArchitecture == "aarch64"
+			then "arm64"
+			elseif rawArchitecture == "x86" then "x86"
+			else "x64"
+		local result = binary.load({
+			id = "libopus",
+			version = "0.0.5",
+			url = "https://raw.githubusercontent.com/DiscordLuau/discord-luau/refs/tags/opus-{version}/packages/opus/binaries/{os}-{arch}/libopus{ext}",
+			checksum = CHECKSUMS[`{platform}-{architecture}`]
+				or error(`Unsupported platform '{platform}-{architecture}' for libopus`),
+			allowSystem = false,
+		})
+
+		libraryPath = result.path
+	end
 
 	return (
-		stdPolyfills.ffi.dlopen(result.path, {
+		stdPolyfills.ffi.dlopen(libraryPath :: string, {
 			opus_encoder_create = { returns = pointer, args = { i32, i32, i32, pointer } },
 			opus_encode = { returns = i32, args = { pointer, pointer, i32, pointer, i32 } },
 			opus_encoder_destroy = { returns = void, args = { pointer } },
@@ -119,25 +155,25 @@ else
 end
 
 export type Lib = {
-	opus_encoder_create: (Fs: number, channels: number, application: number, error: FFIPointer) -> FFIPointer,
-	opus_encode: (st: FFIPointer, pcm: FFIPointer, frameSize: number, data: FFIPointer, maxDataBytes: number) -> number,
-	opus_encoder_destroy: (st: FFIPointer) -> (),
+	opus_encoder_create: (Fs: number, channels: number, application: number, error: CPointer) -> CPointer,
+	opus_encode: (st: CPointer, pcm: CPointer, frameSize: number, data: CPointer, maxDataBytes: number) -> number,
+	opus_encoder_destroy: (st: CPointer) -> (),
 
-	opus_decoder_create: (Fs: number, channels: number, error: FFIPointer) -> FFIPointer,
+	opus_decoder_create: (Fs: number, channels: number, error: CPointer) -> CPointer,
 	opus_decode: (
-		st: FFIPointer,
-		data: FFIPointer,
+		st: CPointer,
+		data: CPointer,
 		length: number,
-		pcm: FFIPointer,
+		pcm: CPointer,
 		frameSize: number,
 		decodeFec: number
 	) -> number,
-	opus_decoder_destroy: (st: FFIPointer) -> (),
+	opus_decoder_destroy: (st: CPointer) -> (),
 
-	opus_strerror: (error: number) -> FFIPointer,
+	opus_strerror: (error: number) -> CPointer,
 
-	discord_luau_opus_encoder_set: (st: FFIPointer, request: number, value: number) -> number,
-	discord_luau_opus_encoder_get: (st: FFIPointer, request: number, value: FFIPointer) -> number,
+	discord_luau_opus_encoder_set: (st: CPointer, request: number, value: number) -> number,
+	discord_luau_opus_encoder_get: (st: CPointer, request: number, value: CPointer) -> number,
 }
 
 return Sys

@@ -67,12 +67,12 @@
 	The default duration after which threads are automatically archived.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
-local stdPolyfills = require("../../../luau_packages/std_polyfills")
-local future = require("../../../luau_packages/future")
-local rest = require("../../../luau_packages/rest")
-local state = require("../../../luau_packages/state")
-local builders = require("../../../luau_packages/builders")
+local apiTypes = require("@api_types")
+local stdPolyfills = require("@std_polyfills")
+local future = require("@future")
+local rest = require("@rest")
+local state = require("@state")
+local builders = require("@builders")
 
 local overwrite = require("../overwrite")
 local invite = require("../../guild/invite")

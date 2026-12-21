@@ -1,7 +1,7 @@
-local frktest = require("../../../luau_packages/frktest")
-local opus = require("../luau_packages/opus")
-local stdPolyfills = require("../luau_packages/std_polyfills")
-local symphonia = require("../luau_packages/symphonia")
+local frktest = require("@frktest")
+local opus = require("@opus")
+local stdPolyfills = require("@std_polyfills")
+local symphonia = require("@symphonia")
 
 local audio = require("../src")
 

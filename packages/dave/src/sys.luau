@@ -16,12 +16,12 @@
 ]=]
 
 --[=[
-	@prop structs { encryptorStats: FFIStructureType, decryptorStats: FFIStructureType }
+	@prop structs { encryptorStats: CStructureType, decryptorStats: CStructureType }
 	@within Dave.Sys
 ]=]
 
 --[=[
-	@prop pointers { sessionHandle: FFIPointerType, commitResultHandle: FFIPointerType, welcomeResultHandle: FFIPointerType, keyRatchetHandle: FFIPointerType, encryptorHandle: FFIPointerType, decryptorHandle: FFIPointerType }
+	@prop pointers { sessionHandle: CPointerType, commitResultHandle: CPointerType, welcomeResultHandle: CPointerType, keyRatchetHandle: CPointerType, encryptorHandle: CPointerType, decryptorHandle: CPointerType }
 	@within Dave.Sys
 ]=]
 
@@ -50,8 +50,8 @@
 	@within Dave.Sys
 ]=]
 
-local binary = require("../luau_packages/binary")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local binary = require("@binary")
+local stdPolyfills = require("@std_polyfills")
 
 if not stdPolyfills.runtime.capabilities().ffi then
 	local function makeStub(name: string): any
@@ -120,16 +120,52 @@ local checksums: { [string]: string } = {
 	["windows-x64"] = "sha256:cdd3ad04ec5f5588e320594d2abe878da7ba5385b254f207d86c8cb1649739bd",
 }
 
-local result = binary.load({
-	id = "libdave",
-	version = "0.0.1",
-	url = "https://raw.githubusercontent.com/DiscordLuau/discord-luau/refs/tags/dave-{version}/packages/dave/binaries/{os}-{arch}/libdave{ext}",
-	checksum = checksums[`{platform}-{architecture}`]
-		or error(`Unsupported platform '{platform}-{architecture}' for libdave`),
-})
+local function resolvePackagedBinary(): string?
+	if stdPolyfills.runtime.getRuntime() ~= "Zune" then
+		return nil
+	end
+
+	if zune.compiled then
+		local directory = zune.fs.path.dirname(zune.process.getExePath()) or "."
+		local candidate = zune.fs.path.resolve(directory, `{zune.c.prefix}dave.{zune.c.suffix}`)
+
+		if stdPolyfills.fileSystem.isFile(candidate) then
+			return candidate
+		end
+	end
+
+	local ok, relativePath = pcall(function()
+		return require("./.bin")
+	end)
+
+	if ok and type(relativePath) == "string" then
+		local script = require("@zune/script")
+		local candidate = script.relative(relativePath)
+
+		if stdPolyfills.fileSystem.isFile(candidate) then
+			return candidate
+		end
+	end
+
+	return nil
+end
+
+local libraryPath = resolvePackagedBinary()
+
+if not libraryPath then
+	local result = binary.load({
+		id = "libdave",
+		version = "0.0.1",
+		url = "https://raw.githubusercontent.com/DiscordLuau/discord-luau/refs/tags/dave-{version}/packages/dave/binaries/{os}-{arch}/libdave{ext}",
+		checksum = checksums[`{platform}-{architecture}`]
+			or error(`Unsupported platform '{platform}-{architecture}' for libdave`),
+	})
+
+	libraryPath = result.path
+end
 
 local lib = (
-	stdPolyfills.ffi.dlopen(result.path, {
+	stdPolyfills.ffi.dlopen(libraryPath :: string, {
 		daveMaxSupportedProtocolVersion = { returns = u16, args = {} },
 
 		daveFree = { returns = void, args = { pointer } },
@@ -207,12 +243,12 @@ local lib = (
 	}) :: any
 ) :: Lib
 
-export type SessionHandle = FFIPointer
-export type CommitResultHandle = FFIPointer
-export type WelcomeResultHandle = FFIPointer
-export type KeyRatchetHandle = FFIPointer
-export type EncryptorHandle = FFIPointer
-export type DecryptorHandle = FFIPointer
+export type SessionHandle = CPointer
+export type CommitResultHandle = CPointer
+export type WelcomeResultHandle = CPointer
+export type KeyRatchetHandle = CPointer
+export type EncryptorHandle = CPointer
+export type DecryptorHandle = CPointer
 
 export type DecryptorStats = typeof(DecryptorStats:new({}))
 
@@ -221,71 +257,71 @@ export type EncryptorStats = typeof(EncryptorStats:new({}))
 export type Lib = {
 	daveMaxSupportedProtocolVersion: () -> number,
 
-	daveFree: (ptr: FFIPointer) -> (),
+	daveFree: (ptr: CPointer) -> (),
 
 	daveSessionCreate: (
-		context: FFIPointer,
-		authSessionId: FFIPointer,
-		onMlsFailure: FFIPointer,
-		userData: FFIPointer
-	) -> FFIPointer,
+		context: CPointer,
+		authSessionId: CPointer,
+		onMlsFailure: CPointer,
+		userData: CPointer
+	) -> CPointer,
 	daveSessionDestroy: (session: SessionHandle) -> (),
-	daveSessionInit: (session: SessionHandle, version: number, groupId: buffer, selfUserId: FFIPointer) -> (),
+	daveSessionInit: (session: SessionHandle, version: number, groupId: buffer, selfUserId: CPointer) -> (),
 	daveSessionReset: (session: SessionHandle) -> (),
 	daveSessionSetProtocolVersion: (session: SessionHandle, version: number) -> (),
 	daveSessionGetProtocolVersion: (session: SessionHandle) -> number,
-	daveSessionGetLastEpochAuthenticator: (session: SessionHandle, outData: FFIPointer, outLength: FFIPointer) -> (),
-	daveSessionSetExternalSender: (session: SessionHandle, data: FFIPointer, length: number) -> (),
+	daveSessionGetLastEpochAuthenticator: (session: SessionHandle, outData: CPointer, outLength: CPointer) -> (),
+	daveSessionSetExternalSender: (session: SessionHandle, data: CPointer, length: number) -> (),
 	daveSessionProcessProposals: (
 		session: SessionHandle,
-		proposals: FFIPointer,
+		proposals: CPointer,
 		length: number,
-		userIds: FFIPointer,
+		userIds: CPointer,
 		userIdsLength: number,
-		outCommit: FFIPointer,
-		outLength: FFIPointer
+		outCommit: CPointer,
+		outLength: CPointer
 	) -> (),
-	daveSessionProcessCommit: (session: SessionHandle, commit: FFIPointer, length: number) -> FFIPointer,
+	daveSessionProcessCommit: (session: SessionHandle, commit: CPointer, length: number) -> CPointer,
 	daveSessionProcessWelcome: (
 		session: SessionHandle,
-		welcome: FFIPointer,
+		welcome: CPointer,
 		length: number,
-		userIds: FFIPointer,
+		userIds: CPointer,
 		userIdsLength: number
-	) -> FFIPointer,
-	daveSessionGetMarshalledKeyPackage: (session: SessionHandle, outData: FFIPointer, outLength: FFIPointer) -> (),
-	daveSessionGetKeyRatchet: (session: SessionHandle, userId: FFIPointer) -> FFIPointer,
+	) -> CPointer,
+	daveSessionGetMarshalledKeyPackage: (session: SessionHandle, outData: CPointer, outLength: CPointer) -> (),
+	daveSessionGetKeyRatchet: (session: SessionHandle, userId: CPointer) -> CPointer,
 	daveSessionGetPairwiseFingerprint: (
 		session: SessionHandle,
 		version: number,
-		userId: FFIPointer,
-		onFingerprint: FFIPointer,
-		userData: FFIPointer
+		userId: CPointer,
+		onFingerprint: CPointer,
+		userData: CPointer
 	) -> (),
 
 	daveKeyRatchetDestroy: (keyRatchet: KeyRatchetHandle) -> (),
 
 	daveCommitResultIsFailed: (result: CommitResultHandle) -> number,
 	daveCommitResultIsIgnored: (result: CommitResultHandle) -> number,
-	daveCommitResultGetRosterMemberIds: (result: CommitResultHandle, outIds: FFIPointer, outLength: FFIPointer) -> (),
+	daveCommitResultGetRosterMemberIds: (result: CommitResultHandle, outIds: CPointer, outLength: CPointer) -> (),
 	daveCommitResultGetRosterMemberSignature: (
 		result: CommitResultHandle,
 		rosterId: buffer,
-		outData: FFIPointer,
-		outLength: FFIPointer
+		outData: CPointer,
+		outLength: CPointer
 	) -> (),
 	daveCommitResultDestroy: (result: CommitResultHandle) -> (),
 
-	daveWelcomeResultGetRosterMemberIds: (result: WelcomeResultHandle, outIds: FFIPointer, outLength: FFIPointer) -> (),
+	daveWelcomeResultGetRosterMemberIds: (result: WelcomeResultHandle, outIds: CPointer, outLength: CPointer) -> (),
 	daveWelcomeResultGetRosterMemberSignature: (
 		result: WelcomeResultHandle,
 		rosterId: buffer,
-		outData: FFIPointer,
-		outLength: FFIPointer
+		outData: CPointer,
+		outLength: CPointer
 	) -> (),
 	daveWelcomeResultDestroy: (result: WelcomeResultHandle) -> (),
 
-	daveEncryptorCreate: () -> FFIPointer,
+	daveEncryptorCreate: () -> CPointer,
 	daveEncryptorDestroy: (encryptor: EncryptorHandle) -> (),
 	daveEncryptorSetKeyRatchet: (encryptor: EncryptorHandle, keyRatchet: KeyRatchetHandle) -> (),
 	daveEncryptorSetPassthroughMode: (encryptor: EncryptorHandle, passthroughMode: number) -> (),
@@ -298,40 +334,40 @@ export type Lib = {
 		encryptor: EncryptorHandle,
 		mediaType: number,
 		ssrc: number,
-		frame: FFIPointer,
+		frame: CPointer,
 		frameLength: number,
-		outFrame: FFIPointer,
+		outFrame: CPointer,
 		outCapacity: number,
-		outBytesWritten: FFIPointer
+		outBytesWritten: CPointer
 	) -> number,
 	daveEncryptorSetProtocolVersionChangedCallback: (
 		encryptor: EncryptorHandle,
-		onVersionChanged: FFIPointer,
-		userData: FFIPointer
+		onVersionChanged: CPointer,
+		userData: CPointer
 	) -> (),
-	daveEncryptorGetStats: (encryptor: EncryptorHandle, mediaType: number, outStats: FFIPointer) -> (),
+	daveEncryptorGetStats: (encryptor: EncryptorHandle, mediaType: number, outStats: CPointer) -> (),
 
-	daveDecryptorCreate: () -> FFIPointer,
+	daveDecryptorCreate: () -> CPointer,
 	daveDecryptorDestroy: (decryptor: DecryptorHandle) -> (),
 	daveDecryptorTransitionToKeyRatchet: (decryptor: DecryptorHandle, keyRatchet: KeyRatchetHandle) -> (),
 	daveDecryptorTransitionToPassthroughMode: (decryptor: DecryptorHandle, passthroughMode: number) -> (),
 	daveDecryptorDecrypt: (
 		decryptor: DecryptorHandle,
 		mediaType: number,
-		encFrame: FFIPointer,
+		encFrame: CPointer,
 		encFrameLength: number,
-		outFrame: FFIPointer,
+		outFrame: CPointer,
 		outCapacity: number,
-		outBytesWritten: FFIPointer
+		outBytesWritten: CPointer
 	) -> number,
 	daveDecryptorGetMaxPlaintextByteSize: (
 		decryptor: DecryptorHandle,
 		mediaType: number,
 		encFrameSize: number
 	) -> buffer,
-	daveDecryptorGetStats: (decryptor: DecryptorHandle, mediaType: number, outStats: FFIPointer) -> (),
+	daveDecryptorGetStats: (decryptor: DecryptorHandle, mediaType: number, outStats: CPointer) -> (),
 
-	daveSetLogSinkCallback: (onLog: FFIPointer) -> (),
+	daveSetLogSinkCallback: (onLog: CPointer) -> (),
 }
 
 return {

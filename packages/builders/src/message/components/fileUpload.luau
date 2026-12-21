@@ -32,7 +32,7 @@
 	Whether required to answer in modal (defaults to true).
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local FileUpload = {}
 

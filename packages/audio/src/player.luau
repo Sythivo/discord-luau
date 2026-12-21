@@ -155,11 +155,11 @@
 	while nothing plays.
 ]=]
 
-local emitter = require("../luau_packages/emitter")
-local future = require("../luau_packages/future")
-local logger = require("../luau_packages/logger")
-local stdPolyfills = require("../luau_packages/std_polyfills")
-local voice = require("../luau_packages/voice")
+local emitter = require("@emitter")
+local future = require("@future")
+local logger = require("@logger")
+local stdPolyfills = require("@std_polyfills")
+local voice = require("@voice")
 
 local audioSource = require("./source")
 

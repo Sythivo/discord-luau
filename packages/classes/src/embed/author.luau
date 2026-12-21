@@ -31,7 +31,7 @@
 	The proxied URL of the author's icon.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local Author = {}
 

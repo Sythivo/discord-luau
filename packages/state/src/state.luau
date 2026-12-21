@@ -80,10 +80,10 @@
 local cache = require("./cache")
 local rest = require("./rest")
 
-local secret = require("../luau_packages/secret")
-local apiTypes = require("../luau_packages/api_types")
-local logger = require("../luau_packages/logger")
-local websocket = require("../luau_packages/websocket")
+local secret = require("@secret")
+local apiTypes = require("@api_types")
+local logger = require("@logger")
+local websocket = require("@websocket")
 
 local State = {}
 

@@ -18,7 +18,7 @@
 ]=]
 
 --[=[
-	@prop handle FFIPointer
+	@prop handle CPointer
 	@within Symphonia.Decoder
 
 	The native session.
@@ -210,7 +210,7 @@
 ]=]
 
 --[=[
-	@prop errorPointer FFIPointer
+	@prop errorPointer CPointer
 	@within Symphonia.Decoder
 	@private
 
@@ -218,7 +218,7 @@
 ]=]
 
 --[=[
-	@prop outputPointer FFIPointer
+	@prop outputPointer CPointer
 	@within Symphonia.Decoder
 	@private
 
@@ -226,7 +226,7 @@
 	plus the limiter's look-ahead, which also holds the largest packet, `MAX_PACKET_SIZE` bytes.
 ]=]
 
-local logger = require("../luau_packages/logger")
+local logger = require("@logger")
 
 local Buffer = require("./buffer")
 local Limiter = require("./limiter")
@@ -244,9 +244,9 @@ Decoder.Prototype = {}
 
 local function describe(
 	library: Sys.Lib,
-	handle: FFIPointer,
+	handle: CPointer,
 	field: number,
-	outputPointer: FFIPointer,
+	outputPointer: CPointer,
 	capacity: number?
 ): string
 	local written = library.symphonia_describe(handle, field, outputPointer, capacity or Sys.NAME_CAPACITY)
@@ -256,9 +256,9 @@ end
 
 local function buildDecoder(
 	library: Sys.Lib,
-	handle: FFIPointer,
-	errorPointer: FFIPointer,
-	outputPointer: FFIPointer,
+	handle: CPointer,
+	errorPointer: CPointer,
+	outputPointer: CPointer,
 	decoderLogger: logger.Logger,
 	isStream: boolean
 ): Decoder
@@ -310,8 +310,8 @@ end
 
 local function newDecoder(
 	library: Sys.Lib,
-	handle: FFIPointer,
-	errorPointer: FFIPointer,
+	handle: CPointer,
+	errorPointer: CPointer,
 	decoderLogger: logger.Logger,
 	isStream: boolean
 ): Decoder
@@ -832,7 +832,7 @@ export type DecoderOptions = {
 }
 
 export type Decoder = typeof(Decoder.Prototype) & {
-	handle: FFIPointer,
+	handle: CPointer,
 	codec: string,
 	container: string,
 	sampleRate: number,
@@ -857,8 +857,8 @@ export type Decoder = typeof(Decoder.Prototype) & {
 	warnedOpusVolume: boolean,
 	logger: logger.Logger,
 	library: Sys.Lib,
-	errorPointer: FFIPointer,
-	outputPointer: FFIPointer,
+	errorPointer: CPointer,
+	outputPointer: CPointer,
 }
 
 return Decoder.Interface

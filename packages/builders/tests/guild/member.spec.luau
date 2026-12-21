@@ -1,5 +1,5 @@
 local member = require("../../src/guild/member")
-local frktest = require("../../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local GuildMember = member
 local test = frktest.test

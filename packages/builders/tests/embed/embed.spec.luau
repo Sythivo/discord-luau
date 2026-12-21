@@ -1,6 +1,6 @@
 local embed = require("../../src/embed/embed")
-local stdPolyfills = require("../../luau_packages/std_polyfills")
-local frktest = require("../../../../luau_packages/frktest")
+local stdPolyfills = require("@std_polyfills")
+local frktest = require("@frktest")
 
 local Embed = embed
 local test = frktest.test

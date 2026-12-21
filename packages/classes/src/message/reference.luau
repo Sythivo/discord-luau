@@ -37,7 +37,7 @@
 	Whether to fail if the referenced message does not exist.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local Reference = {}
 

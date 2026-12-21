@@ -1,7 +1,7 @@
 local scheduledEvent = require("../../src/guild/scheduledEvent")
 local scheduledEventRecurrenceRule = require("../../src/guild/scheduledEventRecurrenceRule")
-local frktest = require("../../../../luau_packages/frktest")
-local apiTypes = require("../../luau_packages/api_types")
+local frktest = require("@frktest")
+local apiTypes = require("@api_types")
 
 local GuildScheduledEvent = scheduledEvent
 local test = frktest.test

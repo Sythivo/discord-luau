@@ -97,11 +97,11 @@
 	The ID of the guild this member belongs to.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
-local rest = require("../../luau_packages/rest")
-local future = require("../../luau_packages/future")
-local state = require("../../luau_packages/state")
-local stdPolyfills = require("../../luau_packages/std_polyfills")
+local apiTypes = require("@api_types")
+local rest = require("@rest")
+local future = require("@future")
+local state = require("@state")
+local stdPolyfills = require("@std_polyfills")
 
 local user = require("../user")
 local avatarDecoration = require("../avatarDecoration")

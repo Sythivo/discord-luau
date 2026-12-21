@@ -25,7 +25,7 @@
 	The value that is sent to your application when this choice is selected.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local Choice = {}
 

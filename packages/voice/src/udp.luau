@@ -1,6 +1,6 @@
-local stdPolyfills = require("../luau_packages/std_polyfills")
-local future = require("../luau_packages/future")
-local logger = require("../luau_packages/logger")
+local stdPolyfills = require("@std_polyfills")
+local future = require("@future")
+local logger = require("@logger")
 
 local voiceDaveManager = require("./dave")
 local opusPacket = require("./opusPacket")

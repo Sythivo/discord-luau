@@ -7,7 +7,7 @@
 	https://discord.com/developers/docs/resources/application-role-connection-metadata#application-role-connection-metadata-object
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local ApplicationRoleConnectionMetadata = {}
 

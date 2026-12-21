@@ -4,7 +4,7 @@
 	Pure utility functions for cooldown and concurrency state management.
 ]=]
 
-local classes = require("../luau_packages/classes")
+local classes = require("@classes")
 
 local command = require("./command")
 

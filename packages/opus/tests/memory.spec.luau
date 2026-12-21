@@ -1,5 +1,5 @@
-local frktest = require("../../../luau_packages/frktest")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local frktest = require("@frktest")
+local stdPolyfills = require("@std_polyfills")
 
 local Opus = require("../src")
 local OpusBuffer = require("../src/buffer")
@@ -50,7 +50,7 @@ local function countNativeCells(work: () -> ()): (number, number)
 
 			return originalDupe(source)
 		end
-		OpusBuffer.free = function(pointer: FFIPointer)
+		OpusBuffer.free = function(pointer: CPointer)
 			frees += 1
 
 			originalFree(pointer)

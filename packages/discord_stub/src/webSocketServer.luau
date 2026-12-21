@@ -122,8 +122,8 @@
 	The voice server Voice State Update answers point at. Without one, Voice State Update gets no default reply.
 ]=]
 
-local stdPolyfills = require("../luau_packages/std_polyfills")
-local apiTypes = require("../luau_packages/api_types")
+local stdPolyfills = require("@std_polyfills")
+local apiTypes = require("@api_types")
 
 local clock = require("./clock")
 local gatewayConnection = require("./connection")
@@ -516,7 +516,7 @@ function WebsocketServer.Prototype.updateVoiceState(
 
 	self:dispatch(apiTypes.gateway.receiveEvents.VoiceStateUpdate, {
 		guild_id = guildId,
-		channel_id = channelId or zune.serde.json.values.null,
+		channel_id = channelId or zune.serde.json.null,
 		user_id = STUB_USER_ID,
 		session_id = attachedVoiceServer.sessionId,
 		deaf = false,
@@ -622,15 +622,15 @@ function WebsocketServer.Interface.new(settings: {
 	})
 
 	self.server = server
-	self.port = server:getPort()
+	self.port = server.port
 	self.url = `ws://127.0.0.1:{self.port}`
 
 	return self
 end
 
-type ZuneServer = HttpServer
-type ZuneSocket = HttpWebSocket
-type ZuneRequest = HttpServerRequest
+type ZuneServer = loopback.Server
+type ZuneSocket = loopback.Socket
+type ZuneRequest = loopback.Request
 type Connection = gatewayConnection.Connection
 type Received = gatewayConnection.Received
 

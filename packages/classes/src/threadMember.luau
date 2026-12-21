@@ -37,10 +37,10 @@
 	The ID of the user who is a member of this thread.
 ]=]
 
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 
-local apiTypes = require("../luau_packages/api_types")
-local state = require("../luau_packages/state")
+local apiTypes = require("@api_types")
+local state = require("@state")
 
 local threadMemberBitflag = require("./bitflags/threadMember")
 local member = require("./guild/member")

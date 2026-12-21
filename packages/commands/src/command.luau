@@ -4,9 +4,9 @@
 	Shared type definitions for the commands framework.
 ]=]
 
-local apiTypes = require("../luau_packages/api_types")
-local builders = require("../luau_packages/builders")
-local classes = require("../luau_packages/classes")
+local apiTypes = require("@api_types")
+local builders = require("@builders")
+local classes = require("@classes")
 
 export type TransformFunction = (value: any, interaction: classes.TypesCommand) -> any
 export type GuardFunction = (interaction: classes.TypesCommand) -> boolean

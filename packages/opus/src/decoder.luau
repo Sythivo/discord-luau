@@ -11,19 +11,19 @@
 ]=]
 
 --[=[
-	@prop handle FFIPointer
+	@prop handle CPointer
 	@within Opus.Decoder
 ]=]
 
 --[=[
-	@prop inputPointer FFIPointer
+	@prop inputPointer CPointer
 	@within Opus.Decoder
 
 	Native buffer that each Opus packet is copied into before decoding, reused for every call.
 ]=]
 
 --[=[
-	@prop outputPointer FFIPointer
+	@prop outputPointer CPointer
 	@within Opus.Decoder
 
 	Native buffer that libopus decodes PCM into, reused for every call.
@@ -203,9 +203,9 @@ function Decoder.Interface.new(sampleRate: number, channels: number): Decoder
 end
 
 export type Decoder = typeof(Decoder.Prototype) & {
-	handle: FFIPointer,
-	inputPointer: FFIPointer,
-	outputPointer: FFIPointer,
+	handle: CPointer,
+	inputPointer: CPointer,
+	outputPointer: CPointer,
 	sampleRate: number,
 	channels: number,
 }

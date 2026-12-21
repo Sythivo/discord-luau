@@ -103,8 +103,8 @@
 	The cover image hash of the scheduled event
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
-local stdPolyfills = require("../../luau_packages/std_polyfills")
+local apiTypes = require("@api_types")
+local stdPolyfills = require("@std_polyfills")
 
 local user = require("../user")
 

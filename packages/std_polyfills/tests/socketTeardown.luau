@@ -3,15 +3,17 @@
 	the socket, and prints a marker once the scheduler has had time to run anything the close deferred.
 ]=]
 
+local httpServer = require("@zune/net/http/server")
+
 local stdPolyfills = require("../src")
 
 local SETTLE_SECONDS = 0.2
 
-local server = zune.net.http.serve({
+local server = httpServer.serve({
 	port = 0,
 	address = "127.0.0.1",
 	request = function()
-		return { status_code = 404, body = "" }
+		return { status = 404, body = "" }
 	end,
 	websocket = {
 		upgrade = function()
@@ -19,7 +21,7 @@ local server = zune.net.http.serve({
 		end,
 	},
 })
-local socket = stdPolyfills.net.tcpSocket(`ws://127.0.0.1:{server:getPort()}`)
+local socket = stdPolyfills.net.tcpSocket(`ws://127.0.0.1:{server.port}`)
 local waiter = coroutine.create(function()
 	socket.next()
 end)

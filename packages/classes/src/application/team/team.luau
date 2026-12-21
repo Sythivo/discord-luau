@@ -37,7 +37,7 @@
 	The user ID of the team owner
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local member = require("./member")
 

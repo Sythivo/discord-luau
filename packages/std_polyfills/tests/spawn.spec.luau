@@ -1,4 +1,4 @@
-local frktest = require("../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local stdPolyfills = require("../src")
 
@@ -22,16 +22,30 @@ local mode = zune.process.args[2]
 local amount = tonumber(zune.process.args[3])
 
 local function ignoreTerm()
-	local types = zune.ffi.types
 	local library = if zune.platform.os == "macos" then "libSystem.B.dylib" else "libc.so.6"
-	local libc = zune.ffi.dlopen(library, { signal = { returns = types.u64, args = { types.i32, types.u64 } } })
+	local libc = zune.c.dlopen(library)
+	local signalFn = zune.c.fn(zune.c.types.uint64, { zune.c.types.int32, zune.c.types.uint64 }, libc:getSymbol("signal"))
 
-	libc.signal(15, 1)
+	signalFn(15, 1)
+end
+
+local function writeAll(ud, src, src_offset, count)
+	local n = 0
+	local offset = src_offset or 0
+	local total = count or (if type(src) == "string" then #src else buffer.len(src)) - offset
+	while n < total do
+		local written, err = ud:write(src, offset + n, total - n)
+		if err then
+			return err
+		end
+		n += written
+	end
+	return nil
 end
 
 if mode == "bytes" then
 	for index = 1, 3 do
-		zune.io.stdout:write(string.rep(string.char(64 + index), 10))
+		writeAll(zune.io.stdout, string.rep(string.char(64 + index), 10))
 		zune.task.wait(0.05)
 	end
 elseif mode == "exit" then
@@ -40,26 +54,29 @@ elseif mode == "flood" then
 	local line = string.rep("x", 1023) .. "\n"
 	local count = amount // #line
 	for index = 1, count do
-		zune.io.stderr:write(line)
+		writeAll(zune.io.stderr, line)
 	end
-	zune.io.stderr:write("last-line-marker\n")
-	zune.io.stdout:write("flooded")
+	writeAll(zune.io.stderr, "last-line-marker\n")
+	writeAll(zune.io.stdout, "flooded")
 elseif mode == "hang" then
-	zune.io.stdout:write("a")
+	writeAll(zune.io.stdout, "a")
 	zune.task.wait(60)
 elseif mode == "drip" then
 	for index = 1, amount do
-		zune.io.stderr:write(`line {index}\n`)
+		writeAll(zune.io.stderr, `line {index}\n`)
 		zune.task.wait(0.05)
 	end
-	zune.io.stderr:write("last-line-marker\n")
+	writeAll(zune.io.stderr, "last-line-marker\n")
 elseif mode == "stubborn" then
 	local block = string.rep("x", 65536)
 
 	ignoreTerm()
 
 	while true do
-		zune.io.stdout:write(block)
+		local written, err = zune.io.stdout:write(block)
+		if err or written == 0 then
+			break
+		end
 	end
 elseif mode == "stubbornsleep" then
 	ignoreTerm()
@@ -195,8 +212,9 @@ end
 local function emptyHandle(): any
 	return {
 		read = function()
-			return ""
+			return 0, nil
 		end,
+		close = function() end,
 	}
 end
 
@@ -273,7 +291,7 @@ return function()
 
 		test.case("kill ends the program and finishes every call it makes into the child", function()
 			local child: any = zune.process.create(
-				"zune",
+				zune.process.getExePath(),
 				{ "run", getScriptPath(), "hang", "0" },
 				{ stdout = "pipe", stderr = "pipe", stdin = "ignore" } :: any
 			)
@@ -387,11 +405,17 @@ return function()
 			local running = wrapFake({
 				stdout = emptyHandle(),
 				stderr = {
-					read = function()
+					read = function(_self: any, dest: buffer, offset: number?)
 						reads += 1
 
-						return if reads <= FAKE_STDERR_READS then "x" else ""
+						if reads <= FAKE_STDERR_READS then
+							buffer.writestring(dest, offset or 0, "x")
+							return 1, nil
+						end
+
+						return 0, nil
 					end,
+					close = function() end,
 				},
 				wait = function()
 					return { ok = true, code = 0 }

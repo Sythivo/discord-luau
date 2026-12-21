@@ -1,25 +1,23 @@
 --# selene: allow(bad_string_escape)
 -- selene: allow(undefined_variable)
+local zuneIo = require("./io")
+
 local stdio = {}
 
-function stdio.write(source: string)
-	zune.io.stdout:write(source)
-end
+stdio.write = zuneIo.stdoutWrite
 
 function stdio.prompt(message: string?): string
 	zune.task.defer(function()
-		zune.io.stdout:write("\r\x1b[2K")
+		zuneIo.stdoutWrite("\r\x1b[2K")
 
 		if message then
-			zune.io.stdout:write(message)
+			zuneIo.stdoutWrite(message)
 		end
 	end)
 
-	local content = zune.io.stdin:read() :: string
+	local content = string.gsub(zuneIo.stdinRead(), "\r?\n$", "")
 
-	content = string.gsub(content, "\r?\n$", "")
-
-	zune.io.stdout:write("\x1b[1A\x1b[2K")
+	zuneIo.stdoutWrite("\x1b[1A\x1b[2K")
 
 	return content
 end

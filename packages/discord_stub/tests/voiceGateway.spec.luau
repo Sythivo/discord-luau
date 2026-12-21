@@ -1,5 +1,6 @@
-local frktest = require("../../../luau_packages/frktest")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local frktest = require("@frktest")
+local stdPolyfills = require("@std_polyfills")
+local websocketClient = require("@zune/net/http/websocket")
 
 local discordStub = require("../src/init")
 
@@ -8,14 +9,15 @@ local IDENTIFY_PAYLOAD = { op = 2, d = { token = "stub-token", intents = 0 } }
 local test = frktest.test
 local check = frktest.assert.check
 
-local function connect(url: string, messages: { Message }, closed: { number }): HttpWebSocket
-	return zune.net.http.websocket(url, {
+local function connect(url: string, messages: { Message }, closed: { number }): websocketClient.Socket
+	return websocketClient.connect(url, {
 		message = function(_, message)
+			local raw = message :: string | buffer
 			local decoded, payload = pcall(function()
-				return stdPolyfills.serde.decode("json", message)
+				return stdPolyfills.serde.decode("json", raw)
 			end)
 
-			table.insert(messages, { raw = message, payload = if decoded then payload else nil })
+			table.insert(messages, { raw = raw, payload = if decoded then payload else nil })
 		end,
 		close = function(_, code)
 			table.insert(closed, code)
@@ -23,7 +25,7 @@ local function connect(url: string, messages: { Message }, closed: { number }): 
 	})
 end
 
-local function sendPayload(socket: HttpWebSocket, payload: any)
+local function sendPayload(socket: websocketClient.Socket, payload: any)
 	socket:send(stdPolyfills.serde.encode("json", payload))
 end
 
@@ -59,7 +61,7 @@ local function eventNames(messages: { Message }): { string }
 	return names
 end
 
-local function openIdentified(stub: discordStub.DiscordStub, url: string, messages: { Message }): HttpWebSocket
+local function openIdentified(stub: discordStub.DiscordStub, url: string, messages: { Message }): websocketClient.Socket
 	local socket = connect(url, messages, {})
 
 	assert(

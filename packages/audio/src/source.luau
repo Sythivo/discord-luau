@@ -199,9 +199,9 @@
 	The source's logger, named `AudioSource` and at `Info`; lower its level to see the debug lines.
 ]=]
 
-local logger = require("../luau_packages/logger")
-local opus = require("../luau_packages/opus")
-local symphonia = require("../luau_packages/symphonia")
+local logger = require("@logger")
+local opus = require("@opus")
+local symphonia = require("@symphonia")
 
 local streamFeed = require("./streamFeed")
 

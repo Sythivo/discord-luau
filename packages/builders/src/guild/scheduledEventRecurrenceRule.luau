@@ -7,7 +7,7 @@
 	https://discord.com/developers/docs/resources/guild-scheduled-event#guild-scheduled-event-recurrence-rule-object
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local GuildScheduledEventRecurrenceRule = {}
 

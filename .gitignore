@@ -1,4 +1,7 @@
 .env.luau
 packages/example/song.mp3
 *_packages/
+.config.luau
+.bin.luau
+.zune/
 darklua

@@ -37,7 +37,7 @@
 	The layout type of the poll display.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local mediaBuilder = require("./media")
 local answerBuilder = require("./answer")

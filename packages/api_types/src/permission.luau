@@ -2,9 +2,9 @@
 	@class Types.permission
 ]=]
 
-local util = require("../luau_packages/util")
+local util = require("@util")
 
-local bit = require("../luau_packages/bit")
+local bit = require("@bit")
 
 local Permissions = table.freeze(util.tableReflect({
 	CreateInstantInvite = bit.lshift("1", 0),

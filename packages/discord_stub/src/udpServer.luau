@@ -160,13 +160,16 @@ function UdpServer.Prototype.send(self: UdpServer, packet: buffer)
 
 	self:waitForSendTurn(thread)
 
-	local sent, sendError = pcall(socket.sendMsg, socket, clientPort, clientAddress, packet)
+	local sent, sendResult, sendError =
+		pcall(socket.sendToAddress, socket, clientAddress, clientPort, packet, nil, nil, nil)
 
 	if self.sendingThread == thread then
 		self:startNextSend()
 	end
 
 	if not sent then
+		error(sendResult, 0)
+	elseif sendError then
 		error(sendError, 0)
 	end
 end
@@ -186,7 +189,7 @@ function UdpServer.Prototype.answerDiscovery(self: UdpServer, address: NetworkAd
 	writeBigEndian16(response, 2, DISCOVERY_MESSAGE_LENGTH)
 	buffer.copy(response, DISCOVERY_SSRC_OFFSET, request, DISCOVERY_SSRC_OFFSET, 4)
 	buffer.writestring(response, DISCOVERY_ADDRESS_OFFSET, reportedAddress)
-	writeBigEndian16(response, DISCOVERY_PORT_OFFSET, address.port)
+	writeBigEndian16(response, DISCOVERY_PORT_OFFSET, address.port :: number)
 
 	self:send(response)
 end
@@ -225,32 +228,48 @@ end
 	lands in `errors`; an error answering one packet lands in `errors` and the loop carries on. Windows' report of a
 	client that has gone (`ConnectionResetByPeer`) and an empty datagram are skipped.
 ]=]
-function UdpServer.Prototype.receiveLoop(self: UdpServer, socket: NetworkSocket)
+function UdpServer.Prototype.receiveLoop(self: UdpServer, socket: Socket)
+	local receiveBuffer = buffer.create(MAX_PACKET_SIZE)
+
 	self.receiving = true
 
 	while self.socket == socket do
-		local received, address, packet = pcall(socket.recvMsg, socket, MAX_PACKET_SIZE)
-
-		-- On Windows a send to a client that has gone fails the next receive with this error. Zune 0.5.9 on Windows can
-		-- also complete a receive with an empty datagram from no address, which has nothing to answer.
-		if not received and tostring(address) == UNREACHABLE_CLIENT_ERROR then
-			continue
-		end
-
-		if received and buffer.len(packet) == 0 then
-			continue
-		end
+		local received, byteCount, address, receiveError = pcall(socket.recvFrom, socket, receiveBuffer, nil, nil, nil)
 
 		if not received then
+			if tostring(byteCount) == UNREACHABLE_CLIENT_ERROR then
+				continue
+			end
+
 			if self.socket == socket then
-				table.insert(self.errors, tostring(address))
+				table.insert(self.errors, tostring(byteCount))
 			end
 
 			break
 		end
 
+		if receiveError then
+			if tostring(receiveError) == UNREACHABLE_CLIENT_ERROR then
+				continue
+			end
+
+			if self.socket == socket then
+				table.insert(self.errors, tostring(receiveError))
+			end
+
+			break
+		end
+
+		if (byteCount :: number) == 0 or not address then
+			continue
+		end
+
+		local packet = buffer.create(byteCount :: number)
+
+		buffer.copy(packet, 0, receiveBuffer, 0, byteCount :: number)
+
 		local handled, handleError = pcall(function()
-			self:handlePacket(address, packet)
+			self:handlePacket(address :: NetworkAddress, packet)
 		end)
 
 		if not handled then
@@ -297,13 +316,13 @@ end
 	Binds a UDP socket on `127.0.0.1` with an ephemeral port and starts the receive loop.
 ]=]
 function UdpServer.Interface.new(settings: { onStop: ((server: UdpServer) -> ())? }?): UdpServer
-	local socket = zune.net.createSocket(zune.net.ADDRF.INET, zune.net.SOCKF.DGRAM, zune.net.IPPROTO.UDP)
+	local socket = zune.net.openSocket("ipv4", "dgram", "udp")
 
-	socket:bindIp("127.0.0.1", 0)
+	socket:bindAddress("127.0.0.1", 0)
 
 	local self = setmetatable(
 		{
-			port = socket:getName().port,
+			port = socket:localAddress().port :: number,
 			packets = {},
 			receiving = false,
 			errors = {},
@@ -324,7 +343,7 @@ function UdpServer.Interface.new(settings: { onStop: ((server: UdpServer) -> ())
 end
 
 export type UdpServer = typeof(UdpServer.Prototype) & {
-	socket: NetworkSocket?,
+	socket: Socket?,
 	port: number,
 	packets: { buffer },
 	clientAddress: string?,

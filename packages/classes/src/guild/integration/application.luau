@@ -42,7 +42,7 @@
 	The bot user associated with this application, if it is a bot application
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local user = require("../../user")
 

@@ -61,8 +61,8 @@
 	Poll data for the message.
 ]=]
 
-local bit = require("../../luau_packages/bit")
-local apiTypes = require("../../luau_packages/api_types")
+local bit = require("@bit")
+local apiTypes = require("@api_types")
 
 local embed = require("../embed/embed")
 local allowedMention = require("./allowedMention")

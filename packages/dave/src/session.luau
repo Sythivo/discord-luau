@@ -25,7 +25,7 @@
 ]=]
 
 --[=[
-	@prop mlsFailureClosure FFIPointer
+	@prop mlsFailureClosure CPointer
 	@within Dave.Session
 ]=]
 
@@ -34,7 +34,7 @@
 	@within Dave.Session
 ]=]
 
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 local Sys = require("./sys")
 local log = require("./log")
 local Buffer = require("./buffer")
@@ -47,13 +47,13 @@ local Session = {}
 Session.Interface = {}
 Session.Prototype = {}
 
-local function makeForwarderClosure(callbackRef: { current: ((source: string, reason: string) -> ())? }): FFIPointer
+local function makeForwarderClosure(callbackRef: { current: ((source: string, reason: string) -> ())? }): CPointer
 	local types = stdPolyfills.ffi.getTypes()
 
 	return stdPolyfills.ffi.closure({
 		returns = types.void,
 		args = { types.pointer, types.pointer, types.pointer },
-	}, function(sourcePointer: FFIPointer, reasonPointer: FFIPointer)
+	}, function(sourcePointer: CPointer, reasonPointer: CPointer)
 		-- errors must not escape C closure boundaries or Zune panics
 		local succeeded, failure = pcall(function()
 			local callback = callbackRef.current
@@ -257,7 +257,7 @@ function Session.Prototype.processWelcome(
 ): WelcomeResult.WelcomeResult?
 	local handle = assert(self.handle, "Session has been destroyed")
 	local welcomePointer = stdPolyfills.ffi.dupe(welcome)
-	local resultPointer: FFIPointer? = nil
+	local resultPointer: CPointer? = nil
 
 	Buffer.withCStringArray(recognizedUserIds, function(userIdsPointer, userIdsCount)
 		resultPointer =
@@ -334,7 +334,7 @@ function Session.Prototype.getPairwiseFingerprint(self: Session, version: number
 	local fingerprintClosure = stdPolyfills.ffi.closure({
 		returns = types.void,
 		args = { types.pointer, types.u64, types.pointer },
-	}, function(fingerprintPointer: FFIPointer, lengthValue: any, _userData: any)
+	}, function(fingerprintPointer: CPointer, lengthValue: any, _userData: any)
 		local succeeded, failure = pcall(function()
 			captured = Buffer.bufferToHex(Buffer.readPointerBytes(fingerprintPointer, lengthValue))
 		end)
@@ -418,7 +418,7 @@ end
 
 export type Session = typeof(Session.Prototype) & {
 	handle: Sys.SessionHandle?,
-	mlsFailureClosure: FFIPointer,
+	mlsFailureClosure: CPointer,
 	mlsFailureCallbackRef: { current: ((source: string, reason: string) -> ())? },
 }
 

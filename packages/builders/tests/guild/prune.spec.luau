@@ -1,5 +1,5 @@
 local prune = require("../../src/guild/prune")
-local frktest = require("../../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local GuildPrune = prune
 local test = frktest.test

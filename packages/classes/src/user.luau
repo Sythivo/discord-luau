@@ -108,10 +108,10 @@
 	The user's custom profile accent color.
 ]=]
 
-local apiTypes = require("../luau_packages/api_types")
-local state = require("../luau_packages/state")
-local future = require("../luau_packages/future")
-local rest = require("../luau_packages/rest")
+local apiTypes = require("@api_types")
+local state = require("@state")
+local future = require("@future")
+local rest = require("@rest")
 
 local avatarDecoration = require("./avatarDecoration")
 local primaryGuild = require("./primaryGuild")

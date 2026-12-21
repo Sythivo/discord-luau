@@ -10,7 +10,7 @@
 local Sys = require("./sys")
 local Buffer = require("./buffer")
 
-local function makeContext(context: string): FFIPointer
+local function makeContext(context: string): CPointer
 	if #context < 1 or #context > Sys.kdf.CONTEXT_BYTES then
 		error(`kdf context must be 1–{Sys.kdf.CONTEXT_BYTES} characters, got {#context}`)
 	end

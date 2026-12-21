@@ -7,7 +7,7 @@
 	https://discord.com/developers/docs/resources/guild-scheduled-event#create-guild-scheduled-event-json-params
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 local scheduledEventRecurrenceRule = require("./scheduledEventRecurrenceRule")
 
 local GuildScheduledEvent = {}

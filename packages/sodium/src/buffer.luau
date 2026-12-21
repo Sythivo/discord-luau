@@ -6,7 +6,7 @@
 	Wraps `stdPolyfills.ffi` into named operations so higher-level modules never interact with it directly.
 ]=]
 
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 
 local ffi = stdPolyfills.ffi
 
@@ -57,21 +57,21 @@ SodiumBuffer.Interface = {}
 --[=[
 	@within Sodium.Buffer
 ]=]
-function SodiumBuffer.Interface.alloc(size: number): FFIPointer
+function SodiumBuffer.Interface.alloc(size: number): CPointer
 	return ffi.alloc(size, 1)
 end
 
 --[=[
 	@within Sodium.Buffer
 ]=]
-function SodiumBuffer.Interface.dupe(buf: buffer): FFIPointer
+function SodiumBuffer.Interface.dupe(buf: buffer): CPointer
 	return ffi.dupe(buf)
 end
 
 --[=[
 	@within Sodium.Buffer
 ]=]
-function SodiumBuffer.Interface.free(pointer: FFIPointer)
+function SodiumBuffer.Interface.free(pointer: CPointer)
 	ffi.free(pointer)
 end
 
@@ -80,7 +80,7 @@ end
 
 	Reads `length` bytes from `pointer` into a freshly created Luau buffer.
 ]=]
-function SodiumBuffer.Interface.read(pointer: FFIPointer, length: number): buffer
+function SodiumBuffer.Interface.read(pointer: CPointer, length: number): buffer
 	local result = buffer.create(length)
 	pointer:read(0, result, 0, length)
 	return result
@@ -91,7 +91,7 @@ end
 
 	Returns a null FFI pointer for optional pointer arguments.
 ]=]
-function SodiumBuffer.Interface.getNull(): FFIPointer
+function SodiumBuffer.Interface.getNull(): CPointer
 	return ffi.getNull()
 end
 
@@ -100,7 +100,7 @@ end
 
 	Allocates an 8-byte, 8-aligned slot for `size_t *` output parameters.
 ]=]
-function SodiumBuffer.Interface.allocSlot(): FFIPointer
+function SodiumBuffer.Interface.allocSlot(): CPointer
 	return ffi.alloc(8, 8)
 end
 
@@ -126,7 +126,7 @@ end
 
 	Reads a `size_t` value written into an 8-byte slot by a libsodium function.
 ]=]
-function SodiumBuffer.Interface.readSizeT(slot: FFIPointer): number
+function SodiumBuffer.Interface.readSizeT(slot: CPointer): number
 	return SodiumBuffer.Interface.readRawU64(slot:readu64(0))
 end
 
@@ -135,7 +135,7 @@ end
 
 	Copies `s` into a null-terminated C string in FFI memory; caller must free the result.
 ]=]
-function SodiumBuffer.Interface.toCString(s: string): FFIPointer
+function SodiumBuffer.Interface.toCString(s: string): CPointer
 	local length = #s
 	local buf = buffer.create(length + 1)
 	buffer.writestring(buf, 0, s)
@@ -148,7 +148,7 @@ end
 
 	Reads a null-terminated C string from an FFI pointer into a Luau string, up to `maxLength` bytes.
 ]=]
-function SodiumBuffer.Interface.fromCString(pointer: FFIPointer, maxLength: number): string
+function SodiumBuffer.Interface.fromCString(pointer: CPointer, maxLength: number): string
 	local chars = table.create(32)
 	local offset = 0
 

@@ -1,5 +1,5 @@
-local frktest = require("../../../luau_packages/frktest")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local frktest = require("@frktest")
+local stdPolyfills = require("@std_polyfills")
 
 local symphonia = require("../src")
 local SymphoniaBuffer = require("../src/buffer")
@@ -288,7 +288,7 @@ local function countNativeMemory(work: () -> ()): (number, number)
 
 			return originalAlloc(size)
 		end
-		SymphoniaBuffer.free = function(pointer: FFIPointer)
+		SymphoniaBuffer.free = function(pointer: CPointer)
 			frees += 1
 
 			originalFree(pointer)

@@ -37,7 +37,7 @@
 	Current mode of onboarding, determines what users can see and interact with
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local prompt = require("./prompt")
 

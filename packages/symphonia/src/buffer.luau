@@ -9,7 +9,7 @@
 	as Luau buffers, which Zune reads directly.
 ]=]
 
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 
 local ffi = stdPolyfills.ffi
 
@@ -22,7 +22,7 @@ SymphoniaBuffer.Interface = {}
 
 	Allocates `size` bytes of native memory from the pooled allocator.
 ]=]
-function SymphoniaBuffer.Interface.alloc(size: number): FFIPointer
+function SymphoniaBuffer.Interface.alloc(size: number): CPointer
 	return ffi.alloc(size, 1)
 end
 
@@ -31,7 +31,7 @@ end
 
 	Returns native memory from `alloc` to the pool.
 ]=]
-function SymphoniaBuffer.Interface.free(pointer: FFIPointer)
+function SymphoniaBuffer.Interface.free(pointer: CPointer)
 	ffi.free(pointer)
 end
 
@@ -40,7 +40,7 @@ end
 
 	Copies the first `length` bytes at `pointer` into a new Luau buffer.
 ]=]
-function SymphoniaBuffer.Interface.read(pointer: FFIPointer, length: number): buffer
+function SymphoniaBuffer.Interface.read(pointer: CPointer, length: number): buffer
 	local result = buffer.create(length)
 
 	pointer:read(0, result, 0, length)
@@ -53,7 +53,7 @@ end
 
 	Returns the null pointer, for an optional pointer argument left out.
 ]=]
-function SymphoniaBuffer.Interface.getNull(): FFIPointer
+function SymphoniaBuffer.Interface.getNull(): CPointer
 	return ffi.getNull()
 end
 
@@ -62,7 +62,7 @@ end
 
 	Reads the NUL-terminated string at `pointer`, at most `capacity` bytes long.
 ]=]
-function SymphoniaBuffer.Interface.fromCString(pointer: FFIPointer, capacity: number): string
+function SymphoniaBuffer.Interface.fromCString(pointer: CPointer, capacity: number): string
 	local text = buffer.tostring(SymphoniaBuffer.Interface.read(pointer, capacity))
 	local terminator = string.find(text, "\0", 1, true)
 

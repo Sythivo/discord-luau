@@ -6,7 +6,7 @@
 		out to the Consumers of this library.
 ]=]
 
-local Logger = require("./luau_packages/logger")
+local Logger = require("@logger")
 
 local logger = Logger.new("Emitter")
 

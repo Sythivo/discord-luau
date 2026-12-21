@@ -1,4 +1,4 @@
-local StdPolyfills = require("../../../luau_packages/std_polyfills")
+local StdPolyfills = require("@std_polyfills")
 
 local RUNTIME_TOOLS = {
 	zune = "Scythe-Technology/zune@0.5.9",

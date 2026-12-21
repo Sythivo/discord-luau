@@ -21,7 +21,7 @@
 	The channel id that the widget will generate an invite to, or null if set to no invite
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local WidgetSettings = {}
 

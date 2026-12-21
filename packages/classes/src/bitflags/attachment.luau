@@ -13,7 +13,7 @@
 	The bitfield representing the attachment flags.
 ]=]
 
-local bit = require("../../luau_packages/bit")
+local bit = require("@bit")
 
 local AttachmentBitflag = {}
 

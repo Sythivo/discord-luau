@@ -94,11 +94,11 @@
 	@within Commands
 ]=]
 
-local builders = require("./luau_packages/builders")
-local classes = require("./luau_packages/classes")
-local future = require("./luau_packages/future")
-local logger = require("./luau_packages/logger")
-local stdPolyfills = require("./luau_packages/std_polyfills")
+local builders = require("@builders")
+local classes = require("@classes")
+local future = require("@future")
+local logger = require("@logger")
+local stdPolyfills = require("@std_polyfills")
 
 local command = require("@self/command")
 local cooldown = require("@self/cooldown")

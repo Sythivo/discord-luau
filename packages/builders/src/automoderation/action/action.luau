@@ -17,7 +17,7 @@
 	Additional metadata needed during execution for this specific action type.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 local metadata = require("./metadata")
 
 local Action = {}

@@ -5,8 +5,8 @@
 	Navigation is handled through the framework's own component routing.
 ]=]
 
-local builders = require("../../luau_packages/builders")
-local classes = require("../../luau_packages/classes")
+local builders = require("@builders")
+local classes = require("@classes")
 
 local command = require("../command")
 local registry = require("../registry")

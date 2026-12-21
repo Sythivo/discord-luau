@@ -5,10 +5,10 @@
 	checks, option transforms, middleware, and post-execute hooks.
 ]=]
 
-local apiTypes = require("../luau_packages/api_types")
-local classes = require("../luau_packages/classes")
-local future = require("../luau_packages/future")
-local logger = require("../luau_packages/logger")
+local apiTypes = require("@api_types")
+local classes = require("@classes")
+local future = require("@future")
+local logger = require("@logger")
 
 local command = require("./command")
 

@@ -1,5 +1,5 @@
 local executeWebhook = require("../../src/webhook/executeWebhook")
-local frktest = require("../../../../luau_packages/frktest")
+local frktest = require("@frktest")
 
 local ExecuteWebhook = executeWebhook
 local test = frktest.test

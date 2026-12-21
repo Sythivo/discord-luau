@@ -31,7 +31,7 @@
 	The name of the emoji shown in the welcome screen channel.
 ]=]
 
-local apiTypes = require("../../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local WelcomeScreenChannel = {}
 

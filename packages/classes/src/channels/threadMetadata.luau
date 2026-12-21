@@ -49,8 +49,8 @@
 	Whether non-moderators can add other non-moderators to a private thread
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
-local stdPolyfills = require("../../luau_packages/std_polyfills")
+local apiTypes = require("@api_types")
+local stdPolyfills = require("@std_polyfills")
 
 local ThreadMetadata = {}
 

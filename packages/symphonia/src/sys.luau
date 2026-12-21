@@ -56,9 +56,9 @@
 	The field numbers `symphonia_describe` takes. `failure` (2) is the failure text, empty until the state is `3`.
 ]=]
 
-local binary = require("../luau_packages/binary")
-local logger = require("../luau_packages/logger")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local binary = require("@binary")
+local logger = require("@logger")
+local stdPolyfills = require("@std_polyfills")
 
 local CHECKSUMS: { [string]: string } = {
 	["linux-arm64"] = "sha256:cfd78103a5d48f67d1532187bff63a6f84efb03f7023e9b63c92a7e048c45fb3",
@@ -195,6 +195,36 @@ function Sys.loadOnce()
 	end
 end
 
+local function resolvePackagedBinary(): string?
+	if stdPolyfills.runtime.getRuntime() ~= "Zune" then
+		return nil
+	end
+
+	if zune.compiled then
+		local directory = zune.fs.path.dirname(zune.process.getExePath()) or "."
+		local candidate = zune.fs.path.resolve(directory, `{zune.c.prefix}symphonia.{zune.c.suffix}`)
+
+		if stdPolyfills.fileSystem.isFile(candidate) then
+			return candidate
+		end
+	end
+
+	local ok, relativePath = pcall(function()
+		return require("./.bin")
+	end)
+
+	if ok and type(relativePath) == "string" then
+		local script = require("@zune/script")
+		local candidate = script.relative(relativePath)
+
+		if stdPolyfills.fileSystem.isFile(candidate) then
+			return candidate
+		end
+	end
+
+	return nil
+end
+
 --[=[
 	@within Symphonia.Sys
 	@private
@@ -212,21 +242,28 @@ function Sys.openLibrary(): Lib
 	local i32 = types.i32
 	local u32 = types.u32
 	local pointer = types.pointer
-	local platform = stdPolyfills.process.getPlatform()
-	local rawArchitecture = stdPolyfills.process.getArch()
-	local architecture = if rawArchitecture == "aarch64"
-		then "arm64"
-		elseif rawArchitecture == "x86" then "x86"
-		else "x64"
-	local result = binary.load({
-		id = "libsymphonia",
-		version = "0.0.2",
-		url = "https://raw.githubusercontent.com/DiscordLuau/discord-luau/refs/tags/symphonia-{version}/packages/symphonia/binaries/{os}-{arch}/libsymphonia{ext}",
-		checksum = CHECKSUMS[`{platform}-{architecture}`]
-			or error(`Unsupported platform '{platform}-{architecture}' for libsymphonia`, 0),
-	})
+	local libraryPath = resolvePackagedBinary()
+
+	if not libraryPath then
+		local platform = stdPolyfills.process.getPlatform()
+		local rawArchitecture = stdPolyfills.process.getArch()
+		local architecture = if rawArchitecture == "aarch64"
+			then "arm64"
+			elseif rawArchitecture == "x86" then "x86"
+			else "x64"
+		local result = binary.load({
+			id = "libsymphonia",
+			version = "0.0.2",
+			url = "https://raw.githubusercontent.com/DiscordLuau/discord-luau/refs/tags/symphonia-{version}/packages/symphonia/binaries/{os}-{arch}/libsymphonia{ext}",
+			checksum = CHECKSUMS[`{platform}-{architecture}`]
+				or error(`Unsupported platform '{platform}-{architecture}' for libsymphonia`, 0),
+		})
+
+		libraryPath = result.path
+	end
+
 	local library = (
-		stdPolyfills.ffi.dlopen(result.path, {
+		stdPolyfills.ffi.dlopen(libraryPath :: string, {
 			symphonia_abi_version = { returns = i32, args = {} },
 			symphonia_open_memory = { returns = pointer, args = { pointer, u32, pointer, pointer, u32 } },
 			symphonia_open_file = { returns = pointer, args = { pointer, pointer, pointer, u32 } },
@@ -248,7 +285,7 @@ function Sys.openLibrary(): Lib
 		error(`libsymphonia ABI version {abiVersion} does not match {ABI_VERSION}; update the symphonia package`, 0)
 	end
 
-	Sys.logger:debug(`loaded libsymphonia from {result.path}`)
+	Sys.logger:debug(`loaded libsymphonia from {libraryPath}`)
 
 	return library
 end
@@ -258,36 +295,36 @@ export type Lib = {
 	symphonia_open_memory: (
 		data: buffer,
 		length: number,
-		extension: buffer | FFIPointer,
-		errorOut: FFIPointer,
+		extension: buffer | CPointer,
+		errorOut: CPointer,
 		errorCapacity: number
-	) -> FFIPointer,
+	) -> CPointer,
 	symphonia_open_file: (
 		path: buffer,
-		extension: buffer | FFIPointer,
-		errorOut: FFIPointer,
+		extension: buffer | CPointer,
+		errorOut: CPointer,
 		errorCapacity: number
-	) -> FFIPointer,
-	symphonia_info: (handle: FFIPointer, field: number) -> number,
-	symphonia_describe: (handle: FFIPointer, field: number, out: FFIPointer, capacity: number) -> number,
+	) -> CPointer,
+	symphonia_info: (handle: CPointer, field: number) -> number,
+	symphonia_describe: (handle: CPointer, field: number, out: CPointer, capacity: number) -> number,
 	symphonia_read: (
-		handle: FFIPointer,
-		out: FFIPointer,
+		handle: CPointer,
+		out: CPointer,
 		capacityFrames: number,
-		errorOut: FFIPointer,
+		errorOut: CPointer,
 		errorCapacity: number
 	) -> number,
 	symphonia_read_packet: (
-		handle: FFIPointer,
-		out: FFIPointer,
+		handle: CPointer,
+		out: CPointer,
 		capacity: number,
-		errorOut: FFIPointer,
+		errorOut: CPointer,
 		errorCapacity: number
 	) -> number,
-	symphonia_open_stream: (errorOut: FFIPointer, errorCapacity: number) -> FFIPointer,
-	symphonia_push: (handle: FFIPointer, data: buffer, length: number) -> number,
-	symphonia_finish: (handle: FFIPointer) -> number,
-	symphonia_close: (handle: FFIPointer) -> (),
+	symphonia_open_stream: (errorOut: CPointer, errorCapacity: number) -> CPointer,
+	symphonia_push: (handle: CPointer, data: buffer, length: number) -> number,
+	symphonia_finish: (handle: CPointer) -> number,
+	symphonia_close: (handle: CPointer) -> (),
 	symphonia_open_count: () -> number,
 	symphonia_worker_count: () -> number,
 }

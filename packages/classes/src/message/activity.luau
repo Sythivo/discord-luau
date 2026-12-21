@@ -19,7 +19,7 @@
 	Party ID associated with this activity, used for Rich Presence
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local Activity = {}
 

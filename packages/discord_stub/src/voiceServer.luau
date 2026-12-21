@@ -155,8 +155,8 @@
 	True while an upgrade is held by `upgradeDelaySeconds`.
 ]=]
 
-local stdPolyfills = require("../luau_packages/std_polyfills")
-local apiTypes = require("../luau_packages/api_types")
+local stdPolyfills = require("@std_polyfills")
+local apiTypes = require("@api_types")
 
 local clock = require("./clock")
 local gatewayConnection = require("./connection")
@@ -481,7 +481,7 @@ function VoiceServer.Prototype.answerResume(self: VoiceServer, connection: Conne
 
 	connection.sessionId = self.sessionId
 
-	connection:send({ op = apiTypes.voice.opcodes.Resumed, d = zune.serde.json.values.null })
+	connection:send({ op = apiTypes.voice.opcodes.Resumed, d = zune.serde.json.null })
 end
 
 --[=[
@@ -580,15 +580,15 @@ function VoiceServer.Interface.new(settings: {
 	})
 
 	self.server = server
-	self.port = server:getPort()
+	self.port = server.port
 	self.url = `ws://127.0.0.1:{self.port}`
 
 	return self
 end
 
-type ZuneServer = HttpServer
-type ZuneSocket = HttpWebSocket
-type ZuneRequest = HttpServerRequest
+type ZuneServer = loopback.Server
+type ZuneSocket = loopback.Socket
+type ZuneRequest = loopback.Request
 type Connection = gatewayConnection.Connection
 type Payload = gatewayConnection.Payload
 type Received = gatewayConnection.Received

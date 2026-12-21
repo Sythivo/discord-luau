@@ -19,9 +19,9 @@
 	When the call ended, stored as a DateTime object
 ]=]
 
-local stdPolyfills = require("../../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local Call = {}
 

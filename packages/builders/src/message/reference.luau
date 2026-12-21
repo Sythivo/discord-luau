@@ -37,7 +37,7 @@
 	When sending, whether to error if the referenced message doesn't exist instead of sending as a normal (non-reply) message.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local Reference = {}
 

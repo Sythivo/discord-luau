@@ -1,3 +1,3 @@
-local logger = require("../../luau_packages/logger")
+local logger = require("@logger")
 
 return logger.new("DiscordLuau/create_app")

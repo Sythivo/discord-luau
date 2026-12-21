@@ -5,7 +5,7 @@
 	Wrapper around Discord snowflakes, allowing developers to query information about a snowflake
 ]=]
 
-local stdPolyfills = require("./luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 
 local DISCORD_EPOCH = 1420070400000
 

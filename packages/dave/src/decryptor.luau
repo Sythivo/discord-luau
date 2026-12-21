@@ -25,7 +25,7 @@
 	@within Dave.Decryptor
 ]=]
 
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local stdPolyfills = require("@std_polyfills")
 local Sys = require("./sys")
 local Buffer = require("./buffer")
 local KeyRatchet = require("./keyRatchet")

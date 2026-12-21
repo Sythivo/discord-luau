@@ -5,7 +5,7 @@
 	Primarily required in the calculation for snowflake IDs that the Discord API will give us.
 ]=]
 
-local int64 = require("@self/../luau_packages/int64")
+local int64 = require("@int64")
 
 local Bit = {}
 

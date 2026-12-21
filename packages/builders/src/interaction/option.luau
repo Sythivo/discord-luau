@@ -91,9 +91,9 @@
 	Whether autocomplete is enabled (String, Integer, or Number types only).
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 local interactionChoice = require("./choice")
-local util = require("../../luau_packages/util")
+local util = require("@util")
 
 local validateCommandName = util.validateCommandName
 

@@ -43,8 +43,8 @@
 	The state object that this interaction is associated with
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
-local state = require("../../luau_packages/state")
+local apiTypes = require("@api_types")
+local state = require("@state")
 
 local user = require("../user")
 local member = require("../guild/member")

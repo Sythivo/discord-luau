@@ -1,6 +1,6 @@
 local button = require("../../../src/message/components/button")
-local frktest = require("../../../../../luau_packages/frktest")
-local apiTypes = require("../../../luau_packages/api_types")
+local frktest = require("@frktest")
+local apiTypes = require("@api_types")
 
 local Button = button
 local test = frktest.test

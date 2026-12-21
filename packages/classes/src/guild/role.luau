@@ -91,11 +91,11 @@
 	The ID of the guild this role belongs to.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
-local future = require("../../luau_packages/future")
-local state = require("../../luau_packages/state")
-local builders = require("../../luau_packages/builders")
-local rest = require("../../luau_packages/rest")
+local apiTypes = require("@api_types")
+local future = require("@future")
+local state = require("@state")
+local builders = require("@builders")
+local rest = require("@rest")
 
 local roleBitflag = require("../bitflags/role")
 local permission = require("../permission")

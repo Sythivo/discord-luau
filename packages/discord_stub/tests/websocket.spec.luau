@@ -1,5 +1,7 @@
-local frktest = require("../../../luau_packages/frktest")
-local stdPolyfills = require("../luau_packages/std_polyfills")
+local frktest = require("@frktest")
+local stdPolyfills = require("@std_polyfills")
+local httpClient = require("@zune/net/http/client")
+local websocketClient = require("@zune/net/http/websocket")
 
 local discordStub = require("../src/init")
 
@@ -8,10 +10,10 @@ local IDENTIFY_PAYLOAD = { op = 2, d = { token = "stub-token", intents = 0 } }
 local test = frktest.test
 local check = frktest.assert.check
 
-local function connect(url: string, received: { any }, closed: { number? }): HttpWebSocket
-	return zune.net.http.websocket(url, {
+local function connect(url: string, received: { any }, closed: { number? }): websocketClient.Socket
+	return websocketClient.connect(url, {
 		message = function(_, message)
-			table.insert(received, stdPolyfills.serde.decode("json", message))
+			table.insert(received, stdPolyfills.serde.decode("json", message :: string | buffer))
 		end,
 		close = function(_, code)
 			table.insert(closed, code)
@@ -19,7 +21,7 @@ local function connect(url: string, received: { any }, closed: { number? }): Htt
 	})
 end
 
-local function sendPayload(socket: HttpWebSocket, payload: any)
+local function sendPayload(socket: websocketClient.Socket, payload: any)
 	socket:send(stdPolyfills.serde.encode("json", payload))
 end
 
@@ -138,10 +140,10 @@ return function()
 			local stub = discordStub.new()
 			local ws = stub:createWebsocketServer()
 			local http = stub:createHttpServer()
-			local response = zune.net.http.request(`{http.url}/api/v10/gateway/bot`)
-			local body = stdPolyfills.serde.decode("json", response.body)
+			local response = httpClient.request(`{http.url}/api/v10/gateway/bot`)
+			local body = stdPolyfills.serde.decode("json", response.body :: buffer)
 
-			check.equal(response.status_code, 200)
+			check.equal(response.code, 200)
 			check.equal(body.url, ws.url)
 			check.equal(body.shards, 1)
 
@@ -155,9 +157,9 @@ return function()
 
 			ws:stop()
 
-			local response = zune.net.http.request(`{http.url}/api/v10/gateway/bot`)
+			local response = httpClient.request(`{http.url}/api/v10/gateway/bot`)
 
-			check.equal(response.status_code, 503)
+			check.equal(response.code, 503)
 			check.equal(stub.webSocketServer, nil)
 
 			stub:createWebsocketServer()
@@ -176,9 +178,9 @@ return function()
 			local thirdConnected = pcall(connect, `{ws.url}/?v=10`, {}, {})
 
 			check.is_false(firstConnected)
-			check.equal(firstFailure, "UpgradeFailed")
+			check.equal(firstFailure, "upgrade failed")
 			check.is_false(secondConnected)
-			check.equal(secondFailure, "UpgradeFailed")
+			check.equal(secondFailure, "upgrade failed")
 			check.is_true(thirdConnected)
 			check.equal(ws.connectAttempts, 3)
 			check.equal(ws.refuseUpgrades, 0)

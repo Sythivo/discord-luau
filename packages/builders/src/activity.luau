@@ -33,7 +33,7 @@
 	The text of a custom status, or the party status shown under the name on other activity types.
 ]=]
 
-local apiTypes = require("../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local Activity = {}
 

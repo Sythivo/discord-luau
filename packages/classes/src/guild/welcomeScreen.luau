@@ -23,7 +23,7 @@
 	the guild when they first join.
 ]=]
 
-local apiTypes = require("../../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local welcomeScreenChannel = require("./welcomeScreenChannel")
 

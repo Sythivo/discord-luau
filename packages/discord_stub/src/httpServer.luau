@@ -43,7 +43,7 @@
 	The server's base URL, `http://127.0.0.1:{port}`.
 ]=]
 
-local apiTypes = require("../luau_packages/api_types")
+local apiTypes = require("@api_types")
 
 local loopback = require("./loopback")
 
@@ -133,7 +133,6 @@ function HttpServer.Interface.new(settings: {
 			handler = settings.handler,
 			gatewayUrl = settings.gatewayUrl,
 			onStop = settings.onStop,
-			server = nil,
 			port = 0,
 			url = "",
 		} :: HttpServer,
@@ -146,15 +145,15 @@ function HttpServer.Interface.new(settings: {
 	})
 
 	self.server = server
-	self.port = server:getPort()
+	self.port = server.port
 	self.url = `http://127.0.0.1:{self.port}`
 
 	return self
 end
 
-type ZuneServer = any
-type ZuneRequest = HttpServerRequest
-type ZuneResponse = HttpServerResponse
+type ZuneServer = loopback.Server
+type ZuneRequest = loopback.Request
+type ZuneResponse = loopback.Response
 
 export type Handler = (request: ZuneRequest) -> (string | ZuneResponse)?
 
